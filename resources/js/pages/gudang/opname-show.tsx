@@ -52,7 +52,7 @@ const statusBadge: Record<string, string> = {
 };
 
 export default function OpnameShow({ opname }: Props) {
-        const editable = opname.status === 'DRAFT' || opname.status === 'COUNTING';
+    const editable = opname.status === 'DRAFT' || opname.status === 'COUNTING';
     const allCounted = opname.items.every((i) => i.physical_quantity !== null);
     const canPost =
         allCounted &&
@@ -229,6 +229,7 @@ export default function OpnameShow({ opname }: Props) {
                                             <td className="px-5 py-4">
                                                 {editable ? (
                                                     <NumberInput
+                                                        decimal
                                                         value={
                                                             i.physical_quantity ??
                                                             ''
@@ -239,10 +240,15 @@ export default function OpnameShow({ opname }: Props) {
                                                         onBlur={(e) =>
                                                             saveItem(
                                                                 i,
-                                                                e.target.value.replace(
-                                                                    /\./g,
-                                                                    '',
-                                                                ),
+                                                                e.target.value
+                                                                    .replace(
+                                                                        /\./g,
+                                                                        '',
+                                                                    )
+                                                                    .replace(
+                                                                        /,/g,
+                                                                        '.',
+                                                                    ),
                                                             )
                                                         }
                                                         className="w-24"
@@ -259,8 +265,7 @@ export default function OpnameShow({ opname }: Props) {
                                                 )}
                                             </td>
                                             <td className="px-5 py-4 text-gray-600 dark:text-gray-400">
-                                                {i.difference_quantity !==
-                                                null
+                                                {i.difference_quantity !== null
                                                     ? fmtNum(
                                                           i.difference_quantity,
                                                       )

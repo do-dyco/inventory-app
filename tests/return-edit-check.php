@@ -22,14 +22,14 @@ try {
         $controller->update($request, $return);
     };
     $send($qty + 1);
-    check($balance->fresh()->quantity === $stock + 1 && $distItem->fresh()->returned_quantity === $returned + 1, 'Increase updates warehouse and distributed return total');
+    check((float) $balance->fresh()->quantity === (float) $stock + 1 && (float) $distItem->fresh()->returned_quantity === (float) $returned + 1, 'Increase updates warehouse and distributed return total');
     $send($qty);
-    check($balance->fresh()->quantity === $stock && $distItem->fresh()->returned_quantity === $returned, 'Decrease reverses only delta');
+    check((float) $balance->fresh()->quantity === (float) $stock && (float) $distItem->fresh()->returned_quantity === (float) $returned, 'Decrease reverses only delta');
     $count = StockMovement::count();
     try { $send($distItem->quantity + 1); throw new RuntimeException('Over-return accepted'); }
-    catch (ValidationException $e) { check(StockMovement::count() === $count && $balance->fresh()->quantity === $stock, 'Over-return rejected without partial writes'); }
+    catch (ValidationException $e) { check(StockMovement::count() === $count && (float) $balance->fresh()->quantity === (float) $stock, 'Over-return rejected without partial writes'); }
     $balance->adjust(-$stock);
     try { $send(0); throw new RuntimeException('Negative stock accepted'); }
-    catch (ValidationException $e) { check($balance->fresh()->quantity === 0 && $item->fresh()->quantity === $qty, 'Return decrease cannot create negative warehouse stock'); }
+    catch (ValidationException $e) { check((float) $balance->fresh()->quantity === 0.0 && (float) $item->fresh()->quantity === (float) $qty, 'Return decrease cannot create negative warehouse stock'); }
 } finally { DB::rollBack(); }
 echo "All writes rolled back.\n";

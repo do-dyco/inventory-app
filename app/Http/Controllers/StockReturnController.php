@@ -42,7 +42,7 @@ class StockReturnController extends Controller
         $validated = $request->validate([
             'items' => ['required', 'array', 'min:1'],
             'items.*.id' => ['required', 'integer', 'distinct'],
-            'items.*.quantity' => ['required', 'integer', 'min:0'],
+            'items.*.quantity' => ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:9999999999.999'],
         ]);
         DB::transaction(function () use ($return, $validated, $request) {
             $distribution = StockDistribution::whereKey($return->stock_distribution_id)->lockForUpdate()->firstOrFail();
@@ -52,9 +52,10 @@ class StockReturnController extends Controller
             foreach ($validated['items'] as $row) {
                 $item = $return->items()->whereKey($row['id'])->lockForUpdate()->firstOrFail();
                 $distItem = StockDistributionItem::whereKey($item->stock_distribution_item_id)->lockForUpdate()->firstOrFail();
-                $delta = $row['quantity'] - $item->quantity;
-                if ($delta === 0) continue;
-                if ($distItem->returned_quantity + $delta > $distItem->quantity || $distItem->returned_quantity + $delta < 0) {
+                $delta = round($row['quantity'] - $item->quantity, 3);
+                if ($delta == 0) continue;
+                $totalReturned = round($distItem->returned_quantity + $delta, 3);
+                if ($totalReturned > $distItem->quantity || $totalReturned < 0) {
                     throw \Illuminate\Validation\ValidationException::withMessages(['quantity' => "Jumlah pengembalian {$item->product->name} melebihi jumlah distribusi yang tersisa."]);
                 }
                 StockBalance::where('product_id', $item->product_id)->firstOrFail()->adjust($delta);
@@ -92,8 +93,8 @@ class StockReturnController extends Controller
             'stock_distribution_id' => ['required', 'exists:stock_distributions,id'],
             'notes' => ['nullable', 'string'],
             'items' => ['required', 'array', 'min:1'],
-            'items.*.stock_distribution_item_id' => ['required', 'exists:stock_distribution_items,id'],
-            'items.*.quantity' => ['required', 'integer', 'min:0'],
+            'items.*.stock_distribution_item_id' => ['required', 'distinct', 'exists:stock_distribution_items,id'],
+            'items.*.quantity' => ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:9999999999.999'],
         ]);
 
         $user = $request->user();
@@ -106,11 +107,11 @@ class StockReturnController extends Controller
             }
 
             $distItemIds = collect($validated['items'])->pluck('stock_distribution_item_id');
-            $distItems = StockDistributionItem::whereIn('id', $distItemIds)->lockForUpdate()->get()->keyBy('id');
+            $distItems = $distribution->items()->whereIn('id', $distItemIds)->lockForUpdate()->get()->keyBy('id');
 
             foreach ($validated['items'] as $item) {
-                $distItem = $distItems[$item['stock_distribution_item_id']];
-                if ($distItem->returned_quantity + $item['quantity'] > $distItem->quantity) {
+                $distItem = $distItems->get($item['stock_distribution_item_id']);
+                if (! $distItem || round($distItem->returned_quantity + $item['quantity'], 3) > $distItem->quantity) {
                     abort(422, 'Return quantity exceeds remaining for an item.');
                 }
             }
@@ -148,7 +149,7 @@ class StockReturnController extends Controller
                 ]);
 
                 StockBalance::where('product_id', $distItem->product_id)->firstOrFail()->adjust($item['quantity']);
-                $distItem->increment('returned_quantity', $item['quantity']);
+                $distItem->increment('returned_quantity', (float) $item['quantity']);
             }
         });
 

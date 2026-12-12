@@ -67,12 +67,12 @@ class StockOpnameController extends Controller
     public function updateItem(Request $request, StockOpname $opname, StockOpnameItem $item)
     {
         $validated = $request->validate([
-            'physical_quantity' => ['required', 'integer', 'min:0'],
+            'physical_quantity' => ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:9999999999.999'],
         ]);
 
         $item->update([
             'physical_quantity' => $validated['physical_quantity'],
-            'difference_quantity' => $validated['physical_quantity'] - $item->system_quantity,
+            'difference_quantity' => round($validated['physical_quantity'] - $item->system_quantity, 3),
             'counted_by' => auth()->id(),
             'counted_at' => now(),
         ]);

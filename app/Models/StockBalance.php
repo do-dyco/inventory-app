@@ -18,11 +18,11 @@ class StockBalance extends Model
         return $this->belongsTo(Product::class);
     }
 
-    public function adjust(int $delta): void
+    public function adjust(int|float $delta): void
     {
         DB::transaction(function () use ($delta) {
             $balance = static::whereKey($this->id)->lockForUpdate()->firstOrFail();
-            if ($balance->quantity + $delta < 0) {
+            if (round($balance->quantity + $delta, 3) < 0) {
                 throw \Illuminate\Validation\ValidationException::withMessages([
                     'quantity' => "Stok {$balance->product->name} tidak mencukupi. Tersedia {$balance->quantity}, diminta " . abs($delta) . '. Pengajuan tidak disimpan.',
                 ]);

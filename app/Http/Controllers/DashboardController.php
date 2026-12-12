@@ -52,7 +52,7 @@ class DashboardController extends Controller
     private function superadminData(): array
     {
         $totalActiveProducts = Product::where('is_active', true)->count();
-        $totalStock = (int) StockBalance::sum('quantity');
+        $totalStock = (float) StockBalance::sum('quantity');
         $totalDistributions = StockDistribution::count();
         $totalReturns = StockReturn::count();
         $totalDailyIncomeToday = (float) DailyIncome::whereDate('income_date', today()->subDay())->sum('amount');
@@ -119,8 +119,8 @@ class DashboardController extends Controller
             ->latest()
             ->get();
 
-        $totalDistributed = (int) StockDistributionItem::whereHas('stockDistribution', fn ($q) => $q->where('user_id', $user->id))->sum('quantity');
-        $totalReturned = (int) StockDistributionItem::whereHas('stockDistribution', fn ($q) => $q->where('user_id', $user->id))->sum('returned_quantity');
+        $totalDistributed = (float) StockDistributionItem::whereHas('stockDistribution', fn ($q) => $q->where('user_id', $user->id))->sum('quantity');
+        $totalReturned = (float) StockDistributionItem::whereHas('stockDistribution', fn ($q) => $q->where('user_id', $user->id))->sum('returned_quantity');
         $todayIncome = (float) DailyIncome::where('user_id', $user->id)->whereDate('income_date', today()->subDay())->sum('amount');
         $recentIncomes = DailyIncome::where('user_id', $user->id)->latest()->limit(5)->get();
 

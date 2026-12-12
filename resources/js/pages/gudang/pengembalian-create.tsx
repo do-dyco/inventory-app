@@ -33,7 +33,7 @@ const card =
     'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#1c2434]';
 
 export default function PengembalianCreate({ distributions }: Props) {
-        const [selectedId, setSelectedId] = useState('');
+    const [selectedId, setSelectedId] = useState('');
     const selected = distributions.find((d) => String(d.id) === selectedId);
 
     const form = useForm({
@@ -162,13 +162,16 @@ export default function PengembalianCreate({ distributions }: Props) {
                                                         {fmtNum(it.quantity)}
                                                     </td>
                                                     <td className="px-5 py-4 text-gray-600 dark:text-gray-400">
-                                                        {fmtNum(it.returned_quantity)}
+                                                        {fmtNum(
+                                                            it.returned_quantity,
+                                                        )}
                                                     </td>
                                                     <td className="px-5 py-4 text-gray-600 dark:text-gray-400">
                                                         {fmtNum(max)}
                                                     </td>
                                                     <td className="px-5 py-4">
                                                         <NumberInput
+                                                            decimal
                                                             value={
                                                                 existing?.quantity ??
                                                                 ''

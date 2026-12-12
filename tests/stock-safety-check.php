@@ -38,7 +38,7 @@ try {
     } catch (ValidationException $e) {
         check(str_contains(implode(' ', $e->validator->errors()->all()), 'tidak mencukupi'), 'Overdraw returns Indonesian validation notification');
     }
-    check($balance->fresh()->quantity === $before, 'Duplicate-product overdraw leaves stock unchanged');
+    check((float) $balance->fresh()->quantity === (float) $before, 'Duplicate-product overdraw leaves stock unchanged');
     check([StockDistribution::count(), StockMovement::count()] === $counts, 'Failed distribution leaves no header, items or movements');
 
     $stale = $balance->fresh();
@@ -47,10 +47,10 @@ try {
         $stale->adjust(-1);
         throw new RuntimeException('Stale balance overdraw was accepted');
     } catch (ValidationException $e) {
-        check($balance->fresh()->quantity === 0, 'Guard uses locked current balance, not stale model');
+        check((float) $balance->fresh()->quantity === 0.0, 'Guard uses locked current balance, not stale model');
     }
     $balance->adjust($before);
-    check($balance->fresh()->quantity === $before, 'Valid stock changes still work');
+    check((float) $balance->fresh()->quantity === (float) $before, 'Valid stock changes still work');
 } finally {
     DB::rollBack();
 }

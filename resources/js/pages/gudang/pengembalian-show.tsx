@@ -28,14 +28,29 @@ const card =
 
 export default function PengembalianShow({ return: r }: Props) {
     const { url } = usePage();
-    const [editing, setEditing] = useState(() => new URL(url, 'http://localhost').searchParams.get('edit') === '1');
+    const [editing, setEditing] = useState(
+        () => new URL(url, 'http://localhost').searchParams.get('edit') === '1',
+    );
     const [qtys, setQtys] = useState<Record<number, string>>({});
     function save() {
-        router.put(`/pengembalian/${r.id}`, {
-            items: r.items.map((it) => ({ id: it.id, quantity: Number(qtys[it.id] ?? it.quantity) })),
-        }, { preserveScroll: true, onSuccess: () => { setEditing(false); setQtys({}); } });
+        router.put(
+            `/pengembalian/${r.id}`,
+            {
+                items: r.items.map((it) => ({
+                    id: it.id,
+                    quantity: Number(qtys[it.id] ?? it.quantity),
+                })),
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setEditing(false);
+                    setQtys({});
+                },
+            },
+        );
     }
-    
+
     return (
         <>
             <Head title="Gudang Pengembalian Detail" />
@@ -57,10 +72,27 @@ export default function PengembalianShow({ return: r }: Props) {
                 </div>
 
                 <div className="flex gap-2">
-                    {editing ? <>
-                        <Button onClick={save}>Simpan</Button>
-                        <Button variant="outline" onClick={() => { setEditing(false); setQtys({}); }}>Batal</Button>
-                    </> : <Button variant="outline" onClick={() => setEditing(true)}>Edit Jumlah</Button>}
+                    {editing ? (
+                        <>
+                            <Button onClick={save}>Simpan</Button>
+                            <Button
+                                variant="outline"
+                                onClick={() => {
+                                    setEditing(false);
+                                    setQtys({});
+                                }}
+                            >
+                                Batal
+                            </Button>
+                        </>
+                    ) : (
+                        <Button
+                            variant="outline"
+                            onClick={() => setEditing(true)}
+                        >
+                            Edit Jumlah
+                        </Button>
+                    )}
                 </div>
                 <div className={card}>
                     <div className="grid gap-4 md:grid-cols-3">
@@ -126,7 +158,24 @@ export default function PengembalianShow({ return: r }: Props) {
                                             {it.product?.name ?? '-'}
                                         </td>
                                         <td className="px-5 py-4 text-gray-600 dark:text-gray-400">
-                                            {editing ? <NumberInput aria-label={`Jumlah pengembalian ${it.product?.name ?? ''}`} value={qtys[it.id] ?? String(it.quantity)} onValueChange={(value) => setQtys((prev) => ({ ...prev, [it.id]: value }))} /> : fmtNum(it.quantity)}
+                                            {editing ? (
+                                                <NumberInput
+                                                    decimal
+                                                    aria-label={`Jumlah pengembalian ${it.product?.name ?? ''}`}
+                                                    value={
+                                                        qtys[it.id] ??
+                                                        String(it.quantity)
+                                                    }
+                                                    onValueChange={(value) =>
+                                                        setQtys((prev) => ({
+                                                            ...prev,
+                                                            [it.id]: value,
+                                                        }))
+                                                    }
+                                                />
+                                            ) : (
+                                                fmtNum(it.quantity)
+                                            )}
                                         </td>
                                     </tr>
                                 ))}
