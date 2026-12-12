@@ -34,7 +34,7 @@ class StockController extends Controller
     {
         $validated = $request->validate([
             'product_id' => ['required', 'exists:products,id'],
-            'quantity' => ['required', 'integer', 'min:1'],
+            'quantity' => ['required', 'numeric', 'decimal:0,3', 'min:0.001', 'max:9999999999.999'],
             'notes' => ['nullable', 'string'],
         ]);
 
@@ -47,7 +47,7 @@ class StockController extends Controller
     {
         $validated = $request->validate([
             'product_id' => ['required', 'exists:products,id'],
-            'quantity' => ['required', 'integer', 'min:1'],
+            'quantity' => ['required', 'numeric', 'decimal:0,3', 'min:0.001', 'max:9999999999.999'],
             'notes' => ['nullable', 'string'],
         ]);
 
@@ -62,7 +62,7 @@ class StockController extends Controller
             'movement_type' => ['required', 'in:in,initial'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'exists:products,id'],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.quantity' => ['required', 'numeric', 'decimal:0,3', 'min:0.001', 'max:9999999999.999'],
             'items.*.purchase_price' => ['nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string'],
         ]);
@@ -101,7 +101,7 @@ class StockController extends Controller
     {
         $validated = $request->validate([
             'product_id' => ['required', 'exists:products,id'],
-            'quantity' => ['required', 'integer', 'min:1'],
+            'quantity' => ['required', 'numeric', 'decimal:0,3', 'min:0.001', 'max:9999999999.999'],
             'type' => ['required', 'in:in,out'],
             'notes' => ['required', 'string'],
         ]);

@@ -1,6 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { fmtNum } from '@/components/report-filters';
-import { NumberInput } from "@/components/ui/number-input";
+import { NumberInput } from '@/components/ui/number-input';
 import { Pencil, Plus, Power } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -91,7 +91,6 @@ export default function Products({ products, units }: Props) {
         router.patch(`/products/${p.id}/toggle`, {}, { preserveScroll: true });
     }
 
-    
     return (
         <>
             <Head title="Master Barang" />
@@ -149,7 +148,7 @@ export default function Products({ products, units }: Props) {
                                             {p.unit?.name ?? '-'}
                                         </td>
                                         <td
-                                            className={`px-5 py-4 ${(p.stock_balance?.quantity ?? 0) <= p.minimum_stock ? 'text-red-500' : 'text-gray-600 dark:text-gray-400'}`}
+                                            className={`px-5 py-4 ${Number(p.stock_balance?.quantity ?? 0) <= Number(p.minimum_stock) ? 'text-red-500' : 'text-gray-600 dark:text-gray-400'}`}
                                         >
                                             {fmtNum(
                                                 p.stock_balance?.quantity ?? 0,
@@ -251,6 +250,7 @@ export default function Products({ products, units }: Props) {
                         <div className="grid gap-2">
                             <Label htmlFor="minimum_stock">Min. Stok</Label>
                             <NumberInput
+                                decimal
                                 id="minimum_stock"
                                 value={form.minimum_stock}
                                 onValueChange={(v) =>

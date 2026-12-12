@@ -33,11 +33,17 @@ type Item = { product_id: string; quantity: string };
 const card =
     'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#1c2434]';
 
-export default function DistribusiCreate({ users, products, isSuperadmin }: Props) {
+export default function DistribusiCreate({
+    users,
+    products,
+    isSuperadmin,
+}: Props) {
     const saved =
         typeof window === 'undefined'
             ? null
-            : JSON.parse(localStorage.getItem('distribution-template') ?? 'null');
+            : JSON.parse(
+                  localStorage.getItem('distribution-template') ?? 'null',
+              );
     const form = useForm({
         user_id: isSuperadmin
             ? (saved?.user_id ?? '')
@@ -87,7 +93,6 @@ export default function DistribusiCreate({ users, products, isSuperadmin }: Prop
         });
     }
 
-    
     // ponytail: client-side stock check only; server re-validates
     const stockErrors = form.data.items.map((it) => {
         if (!it.product_id || !it.quantity) return '';
@@ -271,6 +276,7 @@ export default function DistribusiCreate({ users, products, isSuperadmin }: Prop
                                                 </td>
                                                 <td className="px-5 py-4">
                                                     <NumberInput
+                                                        decimal
                                                         value={it.quantity}
                                                         onValueChange={(v) =>
                                                             updateItem(

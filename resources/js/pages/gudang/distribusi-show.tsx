@@ -35,9 +35,13 @@ const card =
     'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#1c2434]';
 
 export default function DistribusiShow({ distribution }: Props) {
-        const d = distribution;
+    const d = distribution;
     const { url } = usePage();
-    const [editing, setEditing] = useState(() => d.status === 'POSTED' && new URL(url, 'http://localhost').searchParams.get('edit') === '1');
+    const [editing, setEditing] = useState(
+        () =>
+            d.status === 'POSTED' &&
+            new URL(url, 'http://localhost').searchParams.get('edit') === '1',
+    );
     const [qtys, setQtys] = useState<Record<number, string>>({});
 
     function cancel() {
@@ -66,7 +70,9 @@ export default function DistribusiShow({ distribution }: Props) {
                     setQtys({});
                 },
                 onError: (errors) => {
-                    toast.error(Object.values(errors)[0] ?? 'Gagal menyimpan jumlah.');
+                    toast.error(
+                        Object.values(errors)[0] ?? 'Gagal menyimpan jumlah.',
+                    );
                 },
             },
         );
@@ -221,8 +227,9 @@ export default function DistribusiShow({ distribution }: Props) {
                                         <td className="px-5 py-4 text-gray-600 dark:text-gray-400">
                                             {editing ? (
                                                 <NumberInput
+                                                    decimal
                                                     className="w-24"
-                                                    min="1"
+                                                    aria-label="Jumlah distribusi"
                                                     value={qtys[it.id] ?? ''}
                                                     onValueChange={(v) =>
                                                         setQtys({
@@ -250,7 +257,10 @@ export default function DistribusiShow({ distribution }: Props) {
                                             {fmtNum(it.returned_quantity)}
                                         </td>
                                         <td className="px-5 py-4 text-gray-600 dark:text-gray-400">
-                                            {fmtNum(it.quantity - it.returned_quantity)}
+                                            {fmtNum(
+                                                it.quantity -
+                                                    it.returned_quantity,
+                                            )}
                                         </td>
                                     </tr>
                                 ))}

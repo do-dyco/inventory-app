@@ -48,7 +48,7 @@ class StockDistributionController extends Controller
             'notes' => ['nullable', 'string'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'exists:products,id'],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.quantity' => ['required', 'numeric', 'decimal:0,3', 'min:0.001', 'max:9999999999.999'],
         ]);
 
         if (! $request->user()->isSuperadmin() && (int) $validated['user_id'] !== $request->user()->id) {
@@ -119,17 +119,17 @@ class StockDistributionController extends Controller
         $validated = $request->validate([
             'items' => ['required', 'array', 'min:1'],
             'items.*.id' => ['required', 'integer'],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.quantity' => ['required', 'numeric', 'decimal:0,3', 'min:0.001', 'max:9999999999.999'],
         ]);
 
         DB::transaction(function () use ($distribution, $validated) {
             foreach ($validated['items'] as $row) {
                 $item = $distribution->items()->where('id', $row['id'])->firstOrFail();
-                if ($row['quantity'] < $item->returned_quantity) {
+                if ((float) $row['quantity'] < (float) $item->returned_quantity) {
                     throw ValidationException::withMessages(['message' => "Jumlah {$item->product->name} tidak boleh di bawah jumlah yang sudah dikembalikan ({$item->returned_quantity})."]);
                 }
-                $delta = $row['quantity'] - $item->quantity;
-                if ($delta === 0) {
+                $delta = round($row['quantity'] - $item->quantity, 3);
+                if ($delta == 0) {
                     continue;
                 }
 

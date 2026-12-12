@@ -66,9 +66,7 @@ export default function Stok({ products, movements, units }: Props) {
     };
     const form = useForm({
         movement_type: 'in',
-        items: [
-            { product_id: '', quantity: '', purchase_price: '' },
-        ] as Item[],
+        items: [{ product_id: '', quantity: '', purchase_price: '' }] as Item[],
         notes: '',
     });
 
@@ -80,13 +78,19 @@ export default function Stok({ products, movements, units }: Props) {
     }
 
     function removeItem(i: number) {
-        form.setData('items', form.data.items.filter((_, index) => index !== i));
+        form.setData(
+            'items',
+            form.data.items.filter((_, index) => index !== i),
+        );
     }
 
     function updateItem(i: number, field: keyof Item, value: string) {
-        form.setData('items', form.data.items.map((item, index) =>
-            index === i ? { ...item, [field]: value } : item,
-        ));
+        form.setData(
+            'items',
+            form.data.items.map((item, index) =>
+                index === i ? { ...item, [field]: value } : item,
+            ),
+        );
     }
 
     function openDialog() {
@@ -102,38 +106,50 @@ export default function Stok({ products, movements, units }: Props) {
         e.preventDefault();
         if (form.data.movement_type === 'adjustment') {
             form.data.items.forEach((item, index) => {
-                router.post('/stok/adjustment', {
-                    product_id: Number(item.product_id),
-                    quantity: Number(item.quantity),
-                    type: 'in',
-                    notes: form.data.notes,
-                }, { preserveScroll: true, onSuccess: () => index === form.data.items.length - 1 && setOpen(false) });
+                router.post(
+                    '/stok/adjustment',
+                    {
+                        product_id: Number(item.product_id),
+                        quantity: Number(item.quantity),
+                        type: 'in',
+                        notes: form.data.notes,
+                    },
+                    {
+                        preserveScroll: true,
+                        onSuccess: () =>
+                            index === form.data.items.length - 1 &&
+                            setOpen(false),
+                    },
+                );
             });
             return;
         }
-        router.post('/stok/batch', {
-            movement_type: form.data.movement_type,
-            items: form.data.items.map((item) => ({
-                product_id: Number(item.product_id),
-                quantity: Number(item.quantity),
-                purchase_price:
-                    item.purchase_price === ''
-                        ? null
-                        : Number(item.purchase_price),
-            })),
-            notes: form.data.notes,
-        }, {
-            preserveScroll: true,
-            onSuccess: () => setOpen(false),
-        });
+        router.post(
+            '/stok/batch',
+            {
+                movement_type: form.data.movement_type,
+                items: form.data.items.map((item) => ({
+                    product_id: Number(item.product_id),
+                    quantity: Number(item.quantity),
+                    purchase_price:
+                        item.purchase_price === ''
+                            ? null
+                            : Number(item.purchase_price),
+                })),
+                notes: form.data.notes,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => setOpen(false),
+            },
+        );
     }
 
-    
     function stockStatus(p: Product) {
         const qty = p.stock_balance?.quantity ?? 0;
         if (qty <= 0)
             return { label: 'Habis', cls: 'bg-rose-100 text-rose-700' };
-        if (qty <= p.minimum_stock)
+        if (Number(qty) <= Number(p.minimum_stock))
             return { label: 'Menipis', cls: 'bg-amber-100 text-amber-700' };
         return { label: 'Aman', cls: 'bg-emerald-100 text-emerald-700' };
     }
@@ -150,7 +166,8 @@ export default function Stok({ products, movements, units }: Props) {
         editForm.setData({
             name: p.name,
             unit_id: String(p.unit_id),
-            purchase_price: p.purchase_price != null ? String(p.purchase_price) : '',
+            purchase_price:
+                p.purchase_price != null ? String(p.purchase_price) : '',
             minimum_stock: String(p.minimum_stock),
         });
         setEditOpen(true);
@@ -159,16 +176,23 @@ export default function Stok({ products, movements, units }: Props) {
     function submitEdit(e: React.FormEvent) {
         e.preventDefault();
         if (!editProduct) return;
-        router.put(`/products/${editProduct.id}`, {
-            name: editForm.data.name,
-            unit_id: Number(editForm.data.unit_id),
-            purchase_price: editForm.data.purchase_price === '' ? null : Number(editForm.data.purchase_price),
-            minimum_stock: Number(editForm.data.minimum_stock),
-            is_active: true,
-        }, {
-            preserveScroll: true,
-            onSuccess: () => setEditOpen(false),
-        });
+        router.put(
+            `/products/${editProduct.id}`,
+            {
+                name: editForm.data.name,
+                unit_id: Number(editForm.data.unit_id),
+                purchase_price:
+                    editForm.data.purchase_price === ''
+                        ? null
+                        : Number(editForm.data.purchase_price),
+                minimum_stock: Number(editForm.data.minimum_stock),
+                is_active: true,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => setEditOpen(false),
+            },
+        );
     }
 
     return (
@@ -230,7 +254,9 @@ export default function Stok({ products, movements, units }: Props) {
                                             <td className="px-5 py-4 text-gray-600 dark:text-gray-400">
                                                 {p.unit?.code ?? '-'}
                                             </td>
-                                            <td className={`px-5 py-4 ${(p.stock_balance?.quantity ?? 0) < p.minimum_stock ? 'font-semibold text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'}`}>
+                                            <td
+                                                className={`px-5 py-4 ${Number(p.stock_balance?.quantity ?? 0) < Number(p.minimum_stock) ? 'font-semibold text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'}`}
+                                            >
                                                 {fmtNum(
                                                     p.stock_balance?.quantity ??
                                                         0,
@@ -241,7 +267,9 @@ export default function Stok({ products, movements, units }: Props) {
                                             </td>
                                             <td className="px-5 py-4 text-gray-600 dark:text-gray-400">
                                                 {p.purchase_price != null
-                                                    ? fmtCurrency(p.purchase_price)
+                                                    ? fmtCurrency(
+                                                          p.purchase_price,
+                                                      )
                                                     : '-'}
                                             </td>
                                             <td className="px-5 py-4">
@@ -363,12 +391,19 @@ export default function Stok({ products, movements, units }: Props) {
                             </div>
                             <div className="grid gap-3">
                                 {form.data.items.map((item, i) => (
-                                    <div key={i} className="flex items-start gap-2">
+                                    <div
+                                        key={i}
+                                        className="flex items-start gap-2"
+                                    >
                                         <div className="flex-1">
                                             <Select
                                                 value={item.product_id}
                                                 onValueChange={(v) =>
-                                                    updateItem(i, 'product_id', v)
+                                                    updateItem(
+                                                        i,
+                                                        'product_id',
+                                                        v,
+                                                    )
                                                 }
                                             >
                                                 <SelectTrigger className="w-full">
@@ -387,6 +422,7 @@ export default function Stok({ products, movements, units }: Props) {
                                             </Select>
                                         </div>
                                         <NumberInput
+                                            decimal
                                             value={item.quantity}
                                             onValueChange={(v) =>
                                                 updateItem(i, 'quantity', v)
@@ -457,7 +493,9 @@ export default function Stok({ products, movements, units }: Props) {
             <Dialog open={editOpen} onOpenChange={setEditOpen}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>Edit Barang — {editProduct?.sku}</DialogTitle>
+                        <DialogTitle>
+                            Edit Barang — {editProduct?.sku}
+                        </DialogTitle>
                     </DialogHeader>
                     <form onSubmit={submitEdit} className="grid gap-4">
                         <div className="grid gap-2">
@@ -465,7 +503,9 @@ export default function Stok({ products, movements, units }: Props) {
                             <Input
                                 id="edit-name"
                                 value={editForm.data.name}
-                                onChange={(e) => editForm.setData('name', e.target.value)}
+                                onChange={(e) =>
+                                    editForm.setData('name', e.target.value)
+                                }
                                 required
                             />
                         </div>
@@ -473,14 +513,19 @@ export default function Stok({ products, movements, units }: Props) {
                             <Label>Satuan</Label>
                             <Select
                                 value={editForm.data.unit_id}
-                                onValueChange={(v) => editForm.setData('unit_id', v)}
+                                onValueChange={(v) =>
+                                    editForm.setData('unit_id', v)
+                                }
                             >
                                 <SelectTrigger className="w-full">
                                     <SelectValue placeholder="Pilih satuan" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {units.map((u) => (
-                                        <SelectItem key={u.id} value={String(u.id)}>
+                                        <SelectItem
+                                            key={u.id}
+                                            value={String(u.id)}
+                                        >
                                             {u.code} — {u.name}
                                         </SelectItem>
                                     ))}
@@ -492,16 +537,21 @@ export default function Stok({ products, movements, units }: Props) {
                             <NumberInput
                                 id="edit-pp"
                                 value={editForm.data.purchase_price}
-                                onValueChange={(v) => editForm.setData('purchase_price', v)}
+                                onValueChange={(v) =>
+                                    editForm.setData('purchase_price', v)
+                                }
                                 placeholder="0"
                             />
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="edit-min">Min. Stok</Label>
                             <NumberInput
+                                decimal
                                 id="edit-min"
                                 value={editForm.data.minimum_stock}
-                                onValueChange={(v) => editForm.setData('minimum_stock', v)}
+                                onValueChange={(v) =>
+                                    editForm.setData('minimum_stock', v)
+                                }
                                 required
                                 placeholder="0"
                             />

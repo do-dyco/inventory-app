@@ -11,19 +11,24 @@ type Product = {
     movements: { in: number; out: number } | null;
 };
 
-type Props = { products: Product[]; filters?: { start_date?: string; end_date?: string; branch_id?: string }; branches?: { id: number; name: string }[] };
+type Props = {
+    products: Product[];
+    filters?: { start_date?: string; end_date?: string; branch_id?: string };
+    branches?: { id: number; name: string }[];
+};
 
 const tableWrap =
     'overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900';
 
 export default function LaporanStok({ products, filters, branches }: Props) {
-    const fmtID = (v: number | string | null | undefined) => Number(v || 0).toLocaleString('id-ID');
+    const fmtID = (v: number | string | null | undefined) =>
+        Number(v || 0).toLocaleString('id-ID');
 
     function stockStatus(p: Product) {
         const qty = p.stock_balance?.quantity ?? 0;
         if (qty <= 0)
             return { label: 'Habis', cls: 'bg-rose-100 text-rose-700' };
-        if (qty <= p.minimum_stock)
+        if (Number(qty) <= Number(p.minimum_stock))
             return { label: 'Menipis', cls: 'bg-amber-100 text-amber-700' };
         return { label: 'Aman', cls: 'bg-emerald-100 text-emerald-700' };
     }

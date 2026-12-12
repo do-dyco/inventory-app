@@ -29,7 +29,7 @@ class ProductController extends Controller
             'unit_id' => ['required', 'exists:units,id'],
             'purchase_price' => ['nullable', 'numeric', 'min:0'],
             'selling_price' => ['nullable', 'numeric', 'min:0'],
-            'minimum_stock' => ['required', 'integer', 'min:0'],
+            'minimum_stock' => ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:9999999999.999'],
             'is_active' => ['boolean'],
         ]);
 
@@ -46,7 +46,7 @@ class ProductController extends Controller
             'unit_id' => ['required', 'exists:units,id'],
             'purchase_price' => ['nullable', 'numeric', 'min:0'],
             'selling_price' => ['nullable', 'numeric', 'min:0'],
-            'minimum_stock' => ['required', 'integer', 'min:0'],
+            'minimum_stock' => ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:9999999999.999'],
             'is_active' => ['boolean'],
         ]);
 
