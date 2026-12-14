@@ -33,7 +33,9 @@ class StockReturnController extends Controller
         }
         $return->load(['items.product', 'stockDistribution', 'user']);
 
-        return Inertia::render('gudang/pengembalian-show', ['return' => $return]);
+        return Inertia::render('gudang/pengembalian-show', [
+            'return' => [...$return->toArray(), 'return_date' => $return->return_date->toDateString()],
+        ]);
     }
 
     public function update(Request $request, StockReturn $return)
@@ -43,6 +45,7 @@ class StockReturnController extends Controller
             'items' => ['required', 'array', 'min:1'],
             'items.*.id' => ['required', 'integer', 'distinct'],
             'items.*.quantity' => ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:9999999999.999'],
+            'return_date' => ['required', 'date_format:Y-m-d'],
         ]);
         DB::transaction(function () use ($return, $validated, $request) {
             $distribution = StockDistribution::whereKey($return->stock_distribution_id)->lockForUpdate()->firstOrFail();
@@ -72,6 +75,7 @@ class StockReturnController extends Controller
                 $distItem->increment('returned_quantity', $delta);
                 $item->update(['quantity' => $row['quantity']]);
             }
+            $return->update(['return_date' => $validated['return_date']]);
         });
         return redirect()->back()->with('success', 'Pengembalian diperbarui.');
     }
@@ -84,13 +88,17 @@ class StockReturnController extends Controller
             ->latest()
             ->get();
 
-        return Inertia::render('gudang/pengembalian-create', ['distributions' => $distributions]);
+        return Inertia::render('gudang/pengembalian-create', [
+            'distributions' => $distributions,
+            'defaultDate' => today()->toDateString(),
+        ]);
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
             'stock_distribution_id' => ['required', 'exists:stock_distributions,id'],
+            'return_date' => ['required', 'date_format:Y-m-d'],
             'notes' => ['nullable', 'string'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.stock_distribution_item_id' => ['required', 'distinct', 'exists:stock_distribution_items,id'],
@@ -116,7 +124,7 @@ class StockReturnController extends Controller
                 }
             }
 
-            $prefix = 'RET-' . date('Ymd') . '-';
+            $prefix = 'RET-' . str_replace('-', '', $validated['return_date']) . '-';
             $count = StockReturn::where('return_number', 'like', $prefix . '%')->count();
             $number = $prefix . str_pad($count + 1, 3, '0', STR_PAD_LEFT);
 
@@ -124,7 +132,7 @@ class StockReturnController extends Controller
                 'return_number' => $number,
                 'stock_distribution_id' => $distribution->id,
                 'user_id' => $distribution->user_id,
-                'return_date' => today(),
+                'return_date' => $validated['return_date'],
                 'notes' => $validated['notes'] ?? null,
             ]);
 

@@ -129,7 +129,7 @@ class ReportController extends Controller
         return Inertia::render('laporan/distribusi', ['distributions' => $distributions, 'filters' => $dates, 'branches' => $this->branches()]);
     }
 
-    public function pendapatan(Request $request)
+    private function pendapatanData(Request $request): array
     {
         $dates = $this->dates($request);
         $incomes = $this->filterBranch(
@@ -159,16 +159,33 @@ class ReportController extends Controller
             ->values()
             ->all();
 
+        $summary = ['revenue' => $revenue, 'capital' => $capital, 'profit' => $revenue - $capital];
+        $branchName = ($dates['branch_id'] ?? null) ? Branch::find($dates['branch_id'])?->name : null;
+
+        return [$dates, $incomes, $expenses, $summary, $branchName];
+    }
+
+    public function pendapatan(Request $request)
+    {
+        [$dates, $incomes, $expenses, $summary] = $this->pendapatanData($request);
+
         return Inertia::render('laporan/pendapatan', [
             'incomes' => $incomes,
             'filters' => $dates,
             'branches' => $this->branches(),
-            'summary' => ['revenue' => $revenue, 'capital' => $capital, 'profit' => $revenue - $capital],
+            'summary' => $summary,
             'expenses' => $expenses,
         ]);
     }
 
-    public function pengembalian(Request $request)
+    public function pendapatanPdf(Request $request)
+    {
+        [$dates, $incomes, $expenses, $summary, $branchName] = $this->pendapatanData($request);
+
+        return $this->pdf('laporan.pendapatan-pdf', compact('dates', 'incomes', 'expenses', 'summary', 'branchName'), 'laporan-pendapatan.pdf');
+    }
+
+    private function pengembalianData(Request $request): array
     {
         $dates = $this->dates($request);
         $returns = $this->filterBranch(
@@ -187,7 +204,22 @@ class ReportController extends Controller
                 'quantity' => $item->quantity,
             ]))
             ->values();
+        $branchName = ($dates['branch_id'] ?? null) ? Branch::find($dates['branch_id'])?->name : null;
+
+        return [$dates, $returns, $branchName];
+    }
+
+    public function pengembalian(Request $request)
+    {
+        [$dates, $returns] = $this->pengembalianData($request);
 
         return Inertia::render('laporan/pengembalian', ['returns' => $returns, 'filters' => $dates, 'branches' => $this->branches()]);
+    }
+
+    public function pengembalianPdf(Request $request)
+    {
+        [$dates, $returns, $branchName] = $this->pengembalianData($request);
+
+        return $this->pdf('laporan.pengembalian-pdf', compact('dates', 'returns', 'branchName'), 'laporan-pengembalian.pdf');
     }
 }

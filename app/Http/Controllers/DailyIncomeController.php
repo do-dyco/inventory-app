@@ -36,6 +36,19 @@ class DailyIncomeController extends Controller
         ]);
     }
 
+    public function dailyPdf(Request $request)
+    {
+        $showUser = $request->user()->isSuperadmin();
+        $scope = fn ($query) => $showUser ? $query : $query->where('user_id', $request->user()->id);
+
+        $incomes = $scope(DailyIncome::with(['menuItem', 'user']))->whereDate('income_date', today())->orderBy('id')->get();
+        $expenses = $scope(DailyExpense::query())->whereDate('expense_date', today())->orderBy('id')->get();
+        $dates = ['start_date' => today()->toDateString(), 'end_date' => today()->toDateString()];
+        $branchName = $request->user()->branch?->name;
+
+        return $this->pdf('pendapatan.harian-pdf', compact('dates', 'incomes', 'expenses', 'branchName', 'showUser'), 'pendapatan-harian.pdf');
+    }
+
     public function template()
     {
         return view('pendapatan-template', [

@@ -27,17 +27,21 @@ type Distribution = {
     items: DistributionItem[];
 };
 
-type Props = { distributions: Distribution[] };
+type Props = { distributions: Distribution[]; defaultDate: string };
 
 const card =
     'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-[#1c2434]';
 
-export default function PengembalianCreate({ distributions }: Props) {
+export default function PengembalianCreate({
+    distributions,
+    defaultDate,
+}: Props) {
     const [selectedId, setSelectedId] = useState('');
     const selected = distributions.find((d) => String(d.id) === selectedId);
 
     const form = useForm({
         stock_distribution_id: '',
+        return_date: defaultDate,
         notes: '',
         items: [] as { stock_distribution_item_id: number; quantity: string }[],
     });
@@ -52,6 +56,7 @@ export default function PengembalianCreate({ distributions }: Props) {
         e.preventDefault();
         const payload = {
             stock_distribution_id: form.data.stock_distribution_id,
+            return_date: form.data.return_date,
             notes: form.data.notes,
             items: form.data.items
                 .filter((it) => it.quantity !== '')
@@ -102,6 +107,21 @@ export default function PengembalianCreate({ distributions }: Props) {
                                         ))}
                                     </SelectContent>
                                 </Select>
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="return_date">Tanggal</Label>
+                                <Input
+                                    id="return_date"
+                                    type="date"
+                                    required
+                                    value={form.data.return_date}
+                                    onChange={(e) =>
+                                        form.setData(
+                                            'return_date',
+                                            e.target.value,
+                                        )
+                                    }
+                                />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="notes">Catatan</Label>

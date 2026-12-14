@@ -23,6 +23,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Pendapatan
     Route::get('pendapatan', [DailyIncomeController::class, 'index'])->name('pendapatan.index');
     Route::get('pendapatan/template', [DailyIncomeController::class, 'template'])->name('pendapatan.template');
+    Route::get('pendapatan/harian-pdf', [DailyIncomeController::class, 'dailyPdf'])->name('pendapatan.dailyPdf');
     Route::post('pendapatan', [DailyIncomeController::class, 'store'])->name('pendapatan.store');
     Route::post('pendapatan/batch', [DailyIncomeController::class, 'storeBatch'])->name('pendapatan.storeBatch');
     Route::put('pendapatan/{dailyIncome}', [DailyIncomeController::class, 'update'])->name('pendapatan.update');
@@ -97,6 +98,8 @@ Route::middleware(['auth', 'verified', 'role:superadmin'])->group(function () {
     Route::get('laporan/distribusi', [ReportController::class, 'distribusi'])->name('laporan.distribusi');
     Route::get('laporan/pendapatan', [ReportController::class, 'pendapatan'])->name('laporan.pendapatan');
     Route::get('laporan/pengembalian', [ReportController::class, 'pengembalian'])->name('laporan.pengembalian');
+    Route::get('laporan/pendapatan/pdf', [ReportController::class, 'pendapatanPdf'])->name('laporan.pendapatan.pdf');
+    Route::get('laporan/pengembalian/pdf', [ReportController::class, 'pengembalianPdf'])->name('laporan.pengembalian.pdf');
 
     // Audit
     Route::get('audit', [ActivityLogController::class, 'index'])->name('audit.index');

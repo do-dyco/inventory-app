@@ -22,7 +22,7 @@ export default function LaporanPengembalian({ returns, filters, branches }: Prop
                 <h1 className="text-2xl font-semibold text-gray-800 dark:text-white/90">Laporan Pengembalian</h1>
                 <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">History barang yang dikembalikan.</p>
             </div>
-            <ReportFilters filters={filters} branches={branches} />
+            <ReportFilters filters={filters} branches={branches} printPath="/laporan/pengembalian/pdf" />
             <div className={tableWrap}><div className="overflow-x-auto"><table className="w-full text-left text-sm">
                 <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800"><tr>{['Nomor','Tanggal','Distribusi','User','Barang','Jumlah'].map((h) => <th key={h} className="px-5 py-3">{h}</th>)}</tr></thead>
                 <tbody>{returns.map((r) => <tr key={r.id} className="border-t border-gray-100 dark:border-gray-800">

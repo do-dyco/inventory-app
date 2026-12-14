@@ -1,5 +1,10 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { fmtCurrency, fmtDate, fmtNum } from '@/components/report-filters';
+import {
+    fmtCurrency,
+    fmtDate,
+    fmtNum,
+    ReportPdfActions,
+} from '@/components/report-filters';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -21,7 +26,12 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 
-type MenuItem = { id: number; name: string; price: number; category?: string | null };
+type MenuItem = {
+    id: number;
+    name: string;
+    price: number;
+    category?: string | null;
+};
 
 type Income = {
     id: number;
@@ -49,7 +59,9 @@ type Props = {
     incomes: { data: Income[] };
     expenses: { data: Expense[] };
     menuItems: MenuItem[];
-    users?: { id: number; name: string; branch?: { name: string } | null }[] | null;
+    users?:
+        | { id: number; name: string; branch?: { name: string } | null }[]
+        | null;
 };
 
 const empty = {
@@ -66,7 +78,12 @@ const emptyBatch = { user_id: '', income_date: '', payment_method: 'cash' };
 const tableWrap =
     'overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900';
 
-export default function Pendapatan({ incomes, expenses, menuItems, users }: Props) {
+export default function Pendapatan({
+    incomes,
+    expenses,
+    menuItems,
+    users,
+}: Props) {
     const { auth } = usePage().props;
     const userBranchId = (auth.user as { branch_id?: number | null }).branch_id;
     const isSuperadmin = !!users;
@@ -75,7 +92,9 @@ export default function Pendapatan({ incomes, expenses, menuItems, users }: Prop
     const [form, setForm] = useState(empty);
     const [batch, setBatch] = useState(emptyBatch);
     const [qtys, setQtys] = useState<Record<number, string>>({});
-    const [expItems, setExpItems] = useState<{ code: string; description: string; amount: string }[]>([]);
+    const [expItems, setExpItems] = useState<
+        { code: string; description: string; amount: string }[]
+    >([]);
 
     const selectedMenu = menuItems.find(
         (m) => String(m.id) === form.menu_item_id,
@@ -150,11 +169,13 @@ export default function Pendapatan({ incomes, expenses, menuItems, users }: Prop
                 income_date: batch.income_date,
                 payment_method: batch.payment_method,
                 items,
-                expenses: expItems.filter((e) => e.code && Number(e.amount) > 0).map((e) => ({
-                    code: e.code,
-                    description: e.description || null,
-                    amount: Number(e.amount),
-                })),
+                expenses: expItems
+                    .filter((e) => e.code && Number(e.amount) > 0)
+                    .map((e) => ({
+                        code: e.code,
+                        description: e.description || null,
+                        amount: Number(e.amount),
+                    })),
                 ...(isSuperadmin ? { user_id: Number(batch.user_id) } : {}),
             },
             {
@@ -170,7 +191,6 @@ export default function Pendapatan({ incomes, expenses, menuItems, users }: Prop
         }
     }
 
-    
     return (
         <>
             <Head title="Pendapatan Harian" />
@@ -185,15 +205,22 @@ export default function Pendapatan({ incomes, expenses, menuItems, users }: Prop
                         </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" asChild>
-                        <a href="/pendapatan/template" target="_blank" rel="noopener noreferrer">Template PDF</a>
-                    </Button>
-                    <Button
-                        onClick={openAdd}
-                        className="bg-brand-500 text-white hover:bg-brand-600"
-                    >
-                        <Plus className="size-4" /> Tambah
-                    </Button>
+                        <Button variant="outline" asChild>
+                            <a
+                                href="/pendapatan/template"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Template PDF
+                            </a>
+                        </Button>
+                        <ReportPdfActions url="/pendapatan/harian-pdf" />
+                        <Button
+                            onClick={openAdd}
+                            className="bg-brand-500 text-white hover:bg-brand-600"
+                        >
+                            <Plus className="size-4" /> Tambah
+                        </Button>
                     </div>
                 </div>
 
@@ -285,14 +312,26 @@ export default function Pendapatan({ incomes, expenses, menuItems, users }: Prop
                             <table className="w-full text-left text-sm">
                                 <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
                                     <tr>
-                                        {['Tanggal', 'Kode', 'Deskripsi', 'Jumlah', 'Cabang', 'Pencatat'].map((h) => (
-                                            <th key={h} className="px-5 py-3">{h}</th>
+                                        {[
+                                            'Tanggal',
+                                            'Kode',
+                                            'Deskripsi',
+                                            'Jumlah',
+                                            'Cabang',
+                                            'Pencatat',
+                                        ].map((h) => (
+                                            <th key={h} className="px-5 py-3">
+                                                {h}
+                                            </th>
                                         ))}
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {expenses.data.map((e) => (
-                                        <tr key={e.id} className="border-t border-gray-100 dark:border-gray-800">
+                                        <tr
+                                            key={e.id}
+                                            className="border-t border-gray-100 dark:border-gray-800"
+                                        >
                                             <td className="px-5 py-4 font-medium text-gray-800 dark:text-white/90">
                                                 {fmtDate(e.expense_date)}
                                             </td>
@@ -341,7 +380,9 @@ export default function Pendapatan({ incomes, expenses, menuItems, users }: Prop
                             <div className="grid gap-2">
                                 <Label>User / Cabang</Label>
                                 <Select
-                                    value={editing ? form.user_id : batch.user_id}
+                                    value={
+                                        editing ? form.user_id : batch.user_id
+                                    }
                                     onValueChange={(v) =>
                                         editing
                                             ? setForm({ ...form, user_id: v })
@@ -372,7 +413,11 @@ export default function Pendapatan({ incomes, expenses, menuItems, users }: Prop
                             <Input
                                 id="income_date"
                                 type="date"
-                                value={editing ? form.income_date : batch.income_date}
+                                value={
+                                    editing
+                                        ? form.income_date
+                                        : batch.income_date
+                                }
                                 onChange={(e) =>
                                     editing
                                         ? setForm({
@@ -388,178 +433,230 @@ export default function Pendapatan({ incomes, expenses, menuItems, users }: Prop
                             />
                         </div>
                         {editing ? (
-                        <>
-                        <div className="grid gap-2">
-                            <Label>Menu</Label>
-                            <Select
-                                value={form.menu_item_id}
-                                onValueChange={(v) =>
-                                    setForm({ ...form, menu_item_id: v })
-                                }
-                            >
-                                <SelectTrigger className="w-full">
-                                    <SelectValue placeholder="Pilih menu" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {menuItems.map((m) => (
-                                        <SelectItem
-                                            key={m.id}
-                                            value={String(m.id)}
-                                        >
-                                            {m.name}
-                                            {m.category
-                                                ? ` (${m.category})`
-                                                : ''}{' '}
-                                            — {fmtCurrency(m.price)}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                        {form.menu_item_id && (
-                            <div className="grid gap-2">
-                                <Label htmlFor="quantity">
-                                    Jumlah Penjualan
-                                </Label>
-                                <NumberInput
-                                    id="quantity"
-                                    min="1"
-                                    value={form.quantity}
-                                    onValueChange={(v) =>
-                                        setForm({
-                                            ...form,
-                                            quantity: v,
-                                        })
-                                    }
-                                    required
-                                />
-                            </div>
-                        )}
-                        {autoAmount && (
-                            <div className="grid gap-2">
-                                <Label>Total Pendapatan</Label>
-                                <p className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-medium text-gray-800 dark:border-gray-800 dark:bg-gray-800 dark:text-white/90">
-                                    {fmtCurrency(Number(autoAmount))}{' '}
-                                    <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
-                                        (harga menu × jumlah, tidak dapat
-                                        diubah)
-                                    </span>
-                                </p>
-                            </div>
-                        )}
-                        </>
-                        ) : (
-                        <>
-                        <div className="grid gap-2">
-                            <Label>Jumlah Terjual per Menu</Label>
-                            <div className="max-h-64 space-y-1 overflow-y-auto rounded-lg border border-gray-200 p-2 dark:border-gray-700">
-                                {menuItems.map((m) => (
-                                    <div
-                                        key={m.id}
-                                        className="flex items-center justify-between gap-3 px-1 py-1.5"
+                            <>
+                                <div className="grid gap-2">
+                                    <Label>Menu</Label>
+                                    <Select
+                                        value={form.menu_item_id}
+                                        onValueChange={(v) =>
+                                            setForm({
+                                                ...form,
+                                                menu_item_id: v,
+                                            })
+                                        }
                                     >
-                                        <span className="text-sm text-gray-700 dark:text-gray-300">
-                                            {m.name}{' '}
-                                            <span className="text-xs text-gray-400">
-                                                ({fmtCurrency(m.price)})
-                                            </span>
-                                            {m.category && (
-                                                <span className="block text-xs text-gray-400">
-                                                    ({m.category})
-                                                </span>
-                                            )}
-                                        </span>
+                                        <SelectTrigger className="w-full">
+                                            <SelectValue placeholder="Pilih menu" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {menuItems.map((m) => (
+                                                <SelectItem
+                                                    key={m.id}
+                                                    value={String(m.id)}
+                                                >
+                                                    {m.name}
+                                                    {m.category
+                                                        ? ` (${m.category})`
+                                                        : ''}{' '}
+                                                    — {fmtCurrency(m.price)}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                {form.menu_item_id && (
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="quantity">
+                                            Jumlah Penjualan
+                                        </Label>
                                         <NumberInput
-                                            className="w-24"
-                                            min="0"
-                                            placeholder="0"
-                                            value={qtys[m.id] ?? ''}
+                                            id="quantity"
+                                            min="1"
+                                            value={form.quantity}
                                             onValueChange={(v) =>
-                                                setQtys({ ...qtys, [m.id]: v })
+                                                setForm({
+                                                    ...form,
+                                                    quantity: v,
+                                                })
                                             }
+                                            required
                                         />
                                     </div>
-                                ))}
-                            </div>
-                        </div>
-                        {batchTotal > 0 && (
-                            <p className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-medium text-gray-800 dark:border-gray-800 dark:bg-gray-800 dark:text-white/90">
-                                Total: {fmtCurrency(batchTotal)}{' '}
-                                <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
-                                    (harga menu × jumlah, tidak dapat diubah)
-                                </span>
-                            </p>
-                        )}
-                        <div className="grid gap-2">
-                            <Label>Pengeluaran</Label>
-                            <div className="space-y-2">
-                                {expItems.map((e, i) => (
-                                    <div key={i} className="flex gap-2">
-                                        <Input
-                                            className="w-28"
-                                            placeholder="Nama"
-                                            value={e.code}
-                                            onChange={(ev) => {
-                                                const next = [...expItems];
-                                                next[i].code = ev.target.value;
-                                                setExpItems(next);
-                                            }}
-                                        />
-                                        <Input
-                                            className="flex-1"
-                                            placeholder="Deskripsi"
-                                            value={e.description}
-                                            onChange={(ev) => {
-                                                const next = [...expItems];
-                                                next[i].description = ev.target.value;
-                                                setExpItems(next);
-                                            }}
-                                        />
-                                        <NumberInput
-                                            className="w-32"
-                                            placeholder="0"
-                                            value={e.amount}
-                                            onValueChange={(v) => {
-                                                const next = [...expItems];
-                                                next[i].amount = v;
-                                                setExpItems(next);
-                                            }}
-                                        />
+                                )}
+                                {autoAmount && (
+                                    <div className="grid gap-2">
+                                        <Label>Total Pendapatan</Label>
+                                        <p className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-medium text-gray-800 dark:border-gray-800 dark:bg-gray-800 dark:text-white/90">
+                                            {fmtCurrency(Number(autoAmount))}{' '}
+                                            <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
+                                                (harga menu × jumlah, tidak
+                                                dapat diubah)
+                                            </span>
+                                        </p>
+                                    </div>
+                                )}
+                            </>
+                        ) : (
+                            <>
+                                <div className="grid gap-2">
+                                    <Label>Jumlah Terjual per Menu</Label>
+                                    <div className="max-h-64 space-y-1 overflow-y-auto rounded-lg border border-gray-200 p-2 dark:border-gray-700">
+                                        {menuItems.map((m) => (
+                                            <div
+                                                key={m.id}
+                                                className="flex items-center justify-between gap-3 px-1 py-1.5"
+                                            >
+                                                <span className="text-sm text-gray-700 dark:text-gray-300">
+                                                    {m.name}{' '}
+                                                    <span className="text-xs text-gray-400">
+                                                        ({fmtCurrency(m.price)})
+                                                    </span>
+                                                    {m.category && (
+                                                        <span className="block text-xs text-gray-400">
+                                                            ({m.category})
+                                                        </span>
+                                                    )}
+                                                </span>
+                                                <NumberInput
+                                                    className="w-24"
+                                                    min="0"
+                                                    placeholder="0"
+                                                    value={qtys[m.id] ?? ''}
+                                                    onValueChange={(v) =>
+                                                        setQtys({
+                                                            ...qtys,
+                                                            [m.id]: v,
+                                                        })
+                                                    }
+                                                />
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                                {batchTotal > 0 && (
+                                    <p className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-medium text-gray-800 dark:border-gray-800 dark:bg-gray-800 dark:text-white/90">
+                                        Total: {fmtCurrency(batchTotal)}{' '}
+                                        <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
+                                            (harga menu × jumlah, tidak dapat
+                                            diubah)
+                                        </span>
+                                    </p>
+                                )}
+                                <div className="grid gap-2">
+                                    <Label>Pengeluaran</Label>
+                                    <div className="space-y-2">
+                                        {expItems.map((e, i) => (
+                                            <div key={i} className="flex gap-2">
+                                                <Input
+                                                    className="w-28"
+                                                    placeholder="Nama"
+                                                    value={e.code}
+                                                    onChange={(ev) => {
+                                                        const next = [
+                                                            ...expItems,
+                                                        ];
+                                                        next[i].code =
+                                                            ev.target.value;
+                                                        setExpItems(next);
+                                                    }}
+                                                />
+                                                <Input
+                                                    className="flex-1"
+                                                    placeholder="Deskripsi"
+                                                    value={e.description}
+                                                    onChange={(ev) => {
+                                                        const next = [
+                                                            ...expItems,
+                                                        ];
+                                                        next[i].description =
+                                                            ev.target.value;
+                                                        setExpItems(next);
+                                                    }}
+                                                />
+                                                <NumberInput
+                                                    className="w-32"
+                                                    placeholder="0"
+                                                    value={e.amount}
+                                                    onValueChange={(v) => {
+                                                        const next = [
+                                                            ...expItems,
+                                                        ];
+                                                        next[i].amount = v;
+                                                        setExpItems(next);
+                                                    }}
+                                                />
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    onClick={() =>
+                                                        setExpItems(
+                                                            expItems.filter(
+                                                                (_, idx) =>
+                                                                    idx !== i,
+                                                            ),
+                                                        )
+                                                    }
+                                                >
+                                                    <Trash2 className="size-4 text-red-500" />
+                                                </Button>
+                                            </div>
+                                        ))}
                                         <Button
                                             type="button"
-                                            variant="ghost"
-                                            size="icon"
-                                            onClick={() => setExpItems(expItems.filter((_, idx) => idx !== i))}
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() =>
+                                                setExpItems([
+                                                    ...expItems,
+                                                    {
+                                                        code: '',
+                                                        description: '',
+                                                        amount: '',
+                                                    },
+                                                ])
+                                            }
                                         >
-                                            <Trash2 className="size-4 text-red-500" />
+                                            <Plus className="size-4" /> Tambah
+                                            Pengeluaran
                                         </Button>
                                     </div>
-                                ))}
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setExpItems([...expItems, { code: '', description: '', amount: '' }])}
-                                >
-                                    <Plus className="size-4" /> Tambah Pengeluaran
-                                </Button>
-                            </div>
-                            {expItems.some((e) => e.code && Number(e.amount) > 0) && (
-                                <p className="text-xs text-rose-500">
-                                    Total Pengeluaran: {fmtCurrency(expItems.reduce((s, e) => s + (Number(e.amount) || 0), 0))}
-                                </p>
-                            )}
-                        </div>
-                        </>
+                                    {expItems.some(
+                                        (e) => e.code && Number(e.amount) > 0,
+                                    ) && (
+                                        <p className="text-xs text-rose-500">
+                                            Total Pengeluaran:{' '}
+                                            {fmtCurrency(
+                                                expItems.reduce(
+                                                    (s, e) =>
+                                                        s +
+                                                        (Number(e.amount) || 0),
+                                                    0,
+                                                ),
+                                            )}
+                                        </p>
+                                    )}
+                                </div>
+                            </>
                         )}
                         <div className="grid gap-2">
                             <Label>Metode Pembayaran</Label>
                             <Select
-                                value={editing ? form.payment_method : batch.payment_method}
+                                value={
+                                    editing
+                                        ? form.payment_method
+                                        : batch.payment_method
+                                }
                                 onValueChange={(v) =>
                                     editing
-                                        ? setForm({ ...form, payment_method: v })
-                                        : setBatch({ ...batch, payment_method: v })
+                                        ? setForm({
+                                              ...form,
+                                              payment_method: v,
+                                          })
+                                        : setBatch({
+                                              ...batch,
+                                              payment_method: v,
+                                          })
                                 }
                             >
                                 <SelectTrigger className="w-full">
@@ -575,16 +672,19 @@ export default function Pendapatan({ incomes, expenses, menuItems, users }: Prop
                             </Select>
                         </div>
                         {editing && (
-                        <div className="grid gap-2">
-                            <Label htmlFor="notes">Catatan</Label>
-                            <Input
-                                id="notes"
-                                value={form.notes}
-                                onChange={(e) =>
-                                    setForm({ ...form, notes: e.target.value })
-                                }
-                            />
-                        </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="notes">Catatan</Label>
+                                <Input
+                                    id="notes"
+                                    value={form.notes}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            notes: e.target.value,
+                                        })
+                                    }
+                                />
+                            </div>
                         )}
                         <DialogFooter>
                             <Button

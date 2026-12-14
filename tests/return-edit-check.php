@@ -17,7 +17,7 @@ try {
     $user = User::where('role', 'superadmin')->firstOrFail();
     $controller = new App\Http\Controllers\StockReturnController;
     $send = function ($quantity) use ($controller, $return, $item, $user) {
-        $request = Request::create('/pengembalian/' . $return->id, 'PUT', ['items' => [['id' => $item->id, 'quantity' => $quantity]]]);
+        $request = Request::create('/pengembalian/' . $return->id, 'PUT', ['return_date' => $return->return_date->toDateString(), 'items' => [['id' => $item->id, 'quantity' => $quantity]]]);
         $request->setUserResolver(fn() => $user);
         $controller->update($request, $return);
     };
@@ -25,7 +25,12 @@ try {
     check((float) $balance->fresh()->quantity === (float) $stock + 1 && (float) $distItem->fresh()->returned_quantity === (float) $returned + 1, 'Increase updates warehouse and distributed return total');
     $send($qty);
     check((float) $balance->fresh()->quantity === (float) $stock && (float) $distItem->fresh()->returned_quantity === (float) $returned, 'Decrease reverses only delta');
+    $newDate = $return->return_date->copy()->subDay()->toDateString();
     $count = StockMovement::count();
+    $request = Request::create('/pengembalian/' . $return->id, 'PUT', ['return_date' => $newDate, 'items' => [['id' => $item->id, 'quantity' => $qty]]]);
+    $request->setUserResolver(fn() => $user);
+    $controller->update($request, $return);
+    check($return->fresh()->return_date->toDateString() === $newDate && StockMovement::count() === $count, 'Date-only edit saves date without stock movements');
     try { $send($distItem->quantity + 1); throw new RuntimeException('Over-return accepted'); }
     catch (ValidationException $e) { check(StockMovement::count() === $count && (float) $balance->fresh()->quantity === (float) $stock, 'Over-return rejected without partial writes'); }
     $balance->adjust(-$stock);

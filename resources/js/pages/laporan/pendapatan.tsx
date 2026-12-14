@@ -51,7 +51,7 @@ export default function LaporanPendapatan({ incomes, filters, branches, summary,
                     </p>
                 </div>
 
-                <ReportFilters filters={filters} branches={branches} />
+                <ReportFilters filters={filters} branches={branches} printPath="/laporan/pendapatan/pdf" />
 
                 <div className="grid gap-4 md:grid-cols-3">
                     <div className={card}>

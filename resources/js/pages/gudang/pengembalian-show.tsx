@@ -4,6 +4,7 @@ import { NumberInput } from '@/components/ui/number-input';
 import { fmtDate, fmtNum } from '@/components/report-filters';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 type ReturnItem = {
     id: number;
@@ -32,10 +33,14 @@ export default function PengembalianShow({ return: r }: Props) {
         () => new URL(url, 'http://localhost').searchParams.get('edit') === '1',
     );
     const [qtys, setQtys] = useState<Record<number, string>>({});
+    const [dateDraft, setDateDraft] = useState<string | null>(null);
+    const returnDate = dateDraft ?? r.return_date.slice(0, 10);
+
     function save() {
         router.put(
             `/pengembalian/${r.id}`,
             {
+                return_date: returnDate,
                 items: r.items.map((it) => ({
                     id: it.id,
                     quantity: Number(qtys[it.id] ?? it.quantity),
@@ -46,6 +51,7 @@ export default function PengembalianShow({ return: r }: Props) {
                 onSuccess: () => {
                     setEditing(false);
                     setQtys({});
+                    setDateDraft(null);
                 },
             },
         );
@@ -74,12 +80,15 @@ export default function PengembalianShow({ return: r }: Props) {
                 <div className="flex gap-2">
                     {editing ? (
                         <>
-                            <Button onClick={save}>Simpan</Button>
+                            <Button onClick={save} disabled={!returnDate}>
+                                Simpan
+                            </Button>
                             <Button
                                 variant="outline"
                                 onClick={() => {
                                     setEditing(false);
                                     setQtys({});
+                                    setDateDraft(null);
                                 }}
                             >
                                 Batal
@@ -90,7 +99,7 @@ export default function PengembalianShow({ return: r }: Props) {
                             variant="outline"
                             onClick={() => setEditing(true)}
                         >
-                            Edit Jumlah
+                            Edit Pengembalian
                         </Button>
                     )}
                 </div>
@@ -114,12 +123,26 @@ export default function PengembalianShow({ return: r }: Props) {
                             </p>
                         </div>
                         <div>
-                            <p className="text-xs text-slate-500 uppercase">
+                            <label
+                                className="block text-xs text-slate-500 uppercase"
+                                htmlFor={editing ? 'return-date' : undefined}
+                            >
                                 Tanggal
-                            </p>
-                            <p className="mt-1 font-medium text-gray-800 dark:text-white/90">
-                                {fmtDate(r.return_date)}
-                            </p>
+                            </label>
+                            {editing ? (
+                                <Input
+                                    id="return-date"
+                                    type="date"
+                                    value={returnDate}
+                                    onChange={(event) =>
+                                        setDateDraft(event.target.value)
+                                    }
+                                />
+                            ) : (
+                                <p className="mt-1 font-medium text-gray-800 dark:text-white/90">
+                                    {fmtDate(r.return_date.slice(0, 10))}
+                                </p>
+                            )}
                         </div>
                     </div>
                     {r.notes && (
