@@ -1,3 +1,9 @@
+import {
+    ClientTableToolbar,
+    DataTablePager,
+    TableEmpty,
+    useDataTable,
+} from '@/components/data-table';
 import { Head, router } from '@inertiajs/react';
 import { Pencil, Plus, Power } from 'lucide-react';
 import { useState } from 'react';
@@ -26,6 +32,14 @@ type Props = { units: Unit[] };
 const empty = { code: '', name: '', symbol: '', is_active: true };
 
 export default function Units({ units }: Props) {
+    const unitsTable = useDataTable(
+        units,
+        (r, q) =>
+            [r.code, r.name, r.symbol].some((field) =>
+                field?.toLowerCase().includes(q),
+            ),
+        (r) => (r.is_active ? 'Aktif' : 'Nonaktif'),
+    );
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<Unit | null>(null);
     const [form, setForm] = useState(empty);
@@ -88,6 +102,11 @@ export default function Units({ units }: Props) {
                 </div>
 
                 <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900">
+                    <ClientTableToolbar
+                        table={unitsTable}
+                        placeholder="Cari…"
+                        label="Status"
+                    />
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
@@ -106,7 +125,7 @@ export default function Units({ units }: Props) {
                                 </tr>
                             </thead>
                             <tbody>
-                                {units.map((u) => (
+                                {unitsTable.rows.map((u) => (
                                     <tr
                                         key={u.id}
                                         className="border-t border-gray-100 dark:border-gray-800"
@@ -151,9 +170,24 @@ export default function Units({ units }: Props) {
                                         </td>
                                     </tr>
                                 ))}
+
+                                {unitsTable.rows.length === 0 && (
+                                    <TableEmpty
+                                        colSpan={5}
+                                        hasQuery={unitsTable.hasQuery}
+                                    />
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <DataTablePager
+                        page={unitsTable.page}
+                        pages={unitsTable.pages}
+                        total={unitsTable.total}
+                        pageSize={unitsTable.pageSize}
+                        onPageSize={unitsTable.setPageSize}
+                        onPage={unitsTable.setPage}
+                    />
                 </div>
             </div>
 

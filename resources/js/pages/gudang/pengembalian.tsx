@@ -1,3 +1,10 @@
+import {
+    ServerTableToolbar,
+    ServerTablePager,
+    TableEmpty,
+    type Page,
+    type TableFilters,
+} from '@/components/data-table';
 import { Head, Link } from '@inertiajs/react';
 import { fmtDate, fmtNum } from '@/components/report-filters';
 import { Eye, Pencil, Plus } from 'lucide-react';
@@ -11,13 +18,13 @@ type Return = {
     total_items: number;
 };
 
-type Props = { returns: { data: Return[] } };
+type Props = { tableFilters: TableFilters; returns: Page<Return> };
 
 const tableWrap =
     'overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900';
 
-export default function Pengembalian({ returns }: Props) {
-        return (
+export default function Pengembalian({ tableFilters, returns }: Props) {
+    return (
         <>
             <Head title="Gudang Pengembalian" />
             <div className="mx-auto w-full max-w-[1536px] space-y-6 p-4 md:p-6">
@@ -38,6 +45,13 @@ export default function Pengembalian({ returns }: Props) {
                 </div>
 
                 <div className={tableWrap}>
+                    <ServerTableToolbar
+                        key={JSON.stringify(tableFilters)}
+                        filters={tableFilters}
+                        placeholder="Nomor retur atau distribusi"
+                        label="Tanggal retur"
+                        date
+                    />
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
@@ -75,7 +89,9 @@ export default function Pengembalian({ returns }: Props) {
                                             {fmtNum(r.total_items)}
                                         </td>
                                         <td className="px-5 py-4">
-                                            <Link href={`/pengembalian/${r.id}`}>
+                                            <Link
+                                                href={`/pengembalian/${r.id}`}
+                                            >
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
@@ -83,17 +99,36 @@ export default function Pengembalian({ returns }: Props) {
                                                     <Eye className="size-4" />
                                                 </Button>
                                             </Link>
-                                            <Button variant="ghost" size="icon" asChild>
-                                                <Link href={`/pengembalian/${r.id}?edit=1`} aria-label={`Edit ${r.return_number}`} title="Edit pengembalian">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                asChild
+                                            >
+                                                <Link
+                                                    href={`/pengembalian/${r.id}?edit=1`}
+                                                    aria-label={`Edit ${r.return_number}`}
+                                                    title="Edit pengembalian"
+                                                >
                                                     <Pencil className="size-4" />
                                                 </Link>
                                             </Button>
                                         </td>
                                     </tr>
                                 ))}
+
+                                {returns.data.length === 0 && (
+                                    <TableEmpty
+                                        colSpan={5}
+                                        hasQuery={Boolean(
+                                            tableFilters.search ||
+                                            tableFilters.filter,
+                                        )}
+                                    />
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <ServerTablePager data={returns} filters={tableFilters} />
                 </div>
             </div>
         </>

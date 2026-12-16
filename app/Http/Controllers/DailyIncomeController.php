@@ -26,9 +26,31 @@ class DailyIncomeController extends Controller
             $expenses->where('user_id', $request->user()->id);
         }
 
+        $incomeSearch = $this->tableTerm($request, 'income_search');
+        $incomeFilter = $this->tableTerm($request, 'income_filter');
+        $expenseSearch = $this->tableTerm($request, 'expense_search');
+        $expenseFilter = $this->tableDate($request, 'expense_filter');
+        $filterOptions = (clone $query)->reorder()->whereNotNull('payment_method')
+            ->where('payment_method', '!=', '')->distinct()->orderBy('payment_method')->pluck('payment_method');
+
+        $query->when($incomeSearch !== '', fn ($q) => $q->where(fn ($w) => $w
+            ->where('notes', 'like', "%{$incomeSearch}%")
+            ->orWhere('payment_method', 'like', "%{$incomeSearch}%")
+            ->orWhereHas('menuItem', fn ($m) => $m->where('name', 'like', "%{$incomeSearch}%"))
+            ->orWhereHas('user', fn ($m) => $m->where('name', 'like', "%{$incomeSearch}%"))))
+            ->when($incomeFilter !== '', fn ($q) => $q->where('payment_method', $incomeFilter));
+        $expenses->when($expenseSearch !== '', fn ($q) => $q->where(fn ($w) => $w
+            ->where('code', 'like', "%{$expenseSearch}%")
+            ->orWhere('description', 'like', "%{$expenseSearch}%")
+            ->orWhereHas('user', fn ($m) => $m->where('name', 'like', "%{$expenseSearch}%"))))
+            ->when($expenseFilter !== '', fn ($q) => $q->whereDate('expense_date', $expenseFilter));
+
         return Inertia::render('pendapatan/index', [
-            'incomes' => $query->paginate(15),
-            'expenses' => $expenses->paginate(15),
+            'incomes' => $query->orderByDesc('id')->paginate(15, ['*'], 'income_page')->withQueryString(),
+            'expenses' => $expenses->orderByDesc('id')->paginate(15, ['*'], 'expense_page')->withQueryString(),
+            'incomeTableFilters' => ['search' => $incomeSearch, 'filter' => $incomeFilter],
+            'expenseTableFilters' => ['search' => $expenseSearch, 'filter' => $expenseFilter],
+            'filterOptions' => $filterOptions,
             'menuItems' => $menuItems,
             'users' => $request->user()->isSuperadmin()
                 ? User::where('role', 'user')->where('is_active', true)->with('branch:id,name')->orderBy('name')->get(['id', 'name', 'branch_id'])

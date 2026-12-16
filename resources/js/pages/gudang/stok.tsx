@@ -1,3 +1,9 @@
+import {
+    ClientTableToolbar,
+    DataTablePager,
+    TableEmpty,
+    useDataTable,
+} from '@/components/data-table';
 import { Head, router, useForm } from '@inertiajs/react';
 import { fmtCurrency, fmtDate, fmtNum } from '@/components/report-filters';
 import { Plus, Trash2, Pencil } from 'lucide-react';
@@ -56,6 +62,24 @@ const tableWrap =
     'overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900';
 
 export default function Stok({ products, movements, units }: Props) {
+    const productsTable = useDataTable(
+        products,
+        (r, q) =>
+            [r.sku, r.name, r.unit?.code].some((field) =>
+                field?.toLowerCase().includes(q),
+            ),
+        (r) => stockStatus(r).label,
+    );
+    const movementsTable = useDataTable(
+        movements,
+        (r, q) =>
+            [
+                r.product?.name,
+                r.movement_type,
+                fmtDate(r.created_at, true),
+            ].some((field) => field?.toLowerCase().includes(q)),
+        (r) => r.movement_type,
+    );
     const [open, setOpen] = useState(false);
     const [editOpen, setEditOpen] = useState(false);
     const [editProduct, setEditProduct] = useState<Product | null>(null);
@@ -217,6 +241,11 @@ export default function Stok({ products, movements, units }: Props) {
                 </div>
 
                 <div className={tableWrap}>
+                    <ClientTableToolbar
+                        table={productsTable}
+                        placeholder="Cari…"
+                        label="Status stok"
+                    />
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
@@ -238,7 +267,7 @@ export default function Stok({ products, movements, units }: Props) {
                                 </tr>
                             </thead>
                             <tbody>
-                                {products.map((p) => {
+                                {productsTable.rows.map((p) => {
                                     const s = stockStatus(p);
                                     return (
                                         <tr
@@ -292,15 +321,35 @@ export default function Stok({ products, movements, units }: Props) {
                                         </tr>
                                     );
                                 })}
+
+                                {productsTable.rows.length === 0 && (
+                                    <TableEmpty
+                                        colSpan={8}
+                                        hasQuery={productsTable.hasQuery}
+                                    />
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <DataTablePager
+                        page={productsTable.page}
+                        pages={productsTable.pages}
+                        total={productsTable.total}
+                        pageSize={productsTable.pageSize}
+                        onPageSize={productsTable.setPageSize}
+                        onPage={productsTable.setPage}
+                    />
                 </div>
 
                 <div className={card}>
                     <h2 className="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
                         Pergerakan Terbaru
                     </h2>
+                    <ClientTableToolbar
+                        table={movementsTable}
+                        placeholder="Cari…"
+                        label="Jenis mutasi"
+                    />
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
@@ -318,7 +367,7 @@ export default function Stok({ products, movements, units }: Props) {
                                 </tr>
                             </thead>
                             <tbody>
-                                {movements.map((m) => (
+                                {movementsTable.rows.map((m) => (
                                     <tr
                                         key={m.id}
                                         className="border-t border-gray-100 dark:border-gray-800"
@@ -341,9 +390,24 @@ export default function Stok({ products, movements, units }: Props) {
                                         </td>
                                     </tr>
                                 ))}
+
+                                {movementsTable.rows.length === 0 && (
+                                    <TableEmpty
+                                        colSpan={4}
+                                        hasQuery={movementsTable.hasQuery}
+                                    />
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <DataTablePager
+                        page={movementsTable.page}
+                        pages={movementsTable.pages}
+                        total={movementsTable.total}
+                        pageSize={movementsTable.pageSize}
+                        onPageSize={movementsTable.setPageSize}
+                        onPage={movementsTable.setPage}
+                    />
                 </div>
             </div>
 

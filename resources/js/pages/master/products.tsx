@@ -1,3 +1,9 @@
+import {
+    ClientTableToolbar,
+    DataTablePager,
+    TableEmpty,
+    useDataTable,
+} from '@/components/data-table';
 import { Head, router } from '@inertiajs/react';
 import { fmtNum } from '@/components/report-filters';
 import { NumberInput } from '@/components/ui/number-input';
@@ -45,6 +51,14 @@ const empty = {
 };
 
 export default function Products({ products, units }: Props) {
+    const productsTable = useDataTable(
+        products,
+        (r, q) =>
+            [r.sku, r.name, r.unit?.name].some((field) =>
+                field?.toLowerCase().includes(q),
+            ),
+        (r) => (r.is_active ? 'Aktif' : 'Nonaktif'),
+    );
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<Product | null>(null);
     const [form, setForm] = useState(empty);
@@ -113,6 +127,11 @@ export default function Products({ products, units }: Props) {
                 </div>
 
                 <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900">
+                    <ClientTableToolbar
+                        table={productsTable}
+                        placeholder="Cari…"
+                        label="Status"
+                    />
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
@@ -133,7 +152,7 @@ export default function Products({ products, units }: Props) {
                                 </tr>
                             </thead>
                             <tbody>
-                                {products.map((p) => (
+                                {productsTable.rows.map((p) => (
                                     <tr
                                         key={p.id}
                                         className="border-t border-gray-100 dark:border-gray-800"
@@ -188,9 +207,24 @@ export default function Products({ products, units }: Props) {
                                         </td>
                                     </tr>
                                 ))}
+
+                                {productsTable.rows.length === 0 && (
+                                    <TableEmpty
+                                        colSpan={7}
+                                        hasQuery={productsTable.hasQuery}
+                                    />
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <DataTablePager
+                        page={productsTable.page}
+                        pages={productsTable.pages}
+                        total={productsTable.total}
+                        pageSize={productsTable.pageSize}
+                        onPageSize={productsTable.setPageSize}
+                        onPage={productsTable.setPage}
+                    />
                 </div>
             </div>
 

@@ -1,3 +1,10 @@
+import {
+    ServerTableToolbar,
+    ServerTablePager,
+    TableEmpty,
+    type Page,
+    type TableFilters,
+} from '@/components/data-table';
 import { Head, router, useForm } from '@inertiajs/react';
 import { Pencil, Plus, Power } from 'lucide-react';
 import { useState } from 'react';
@@ -33,7 +40,8 @@ type User = {
 };
 
 type Props = {
-    users: { data: User[] };
+    tableFilters: TableFilters;
+    users: Page<User>;
     branches: Branch[];
 };
 
@@ -46,7 +54,7 @@ const empty = {
     branch_id: '' as string | number,
 };
 
-export default function Users({ users, branches }: Props) {
+export default function Users({ tableFilters, users, branches }: Props) {
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<User | null>(null);
     const form = useForm(empty);
@@ -74,8 +82,7 @@ export default function Users({ users, branches }: Props) {
         e.preventDefault();
         const data = {
             ...form.data,
-            branch_id:
-                form.data.branch_id === '' ? null : form.data.branch_id,
+            branch_id: form.data.branch_id === '' ? null : form.data.branch_id,
         };
         if (editing && !data.password)
             delete (data as Record<string, unknown>).password;
@@ -114,6 +121,13 @@ export default function Users({ users, branches }: Props) {
                 </div>
 
                 <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900">
+                    <ServerTableToolbar
+                        key={JSON.stringify(tableFilters)}
+                        filters={tableFilters}
+                        placeholder="Nama, email, atau cabang"
+                        label="Role"
+                        options={['superadmin', 'user']}
+                    />
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
@@ -181,9 +195,20 @@ export default function Users({ users, branches }: Props) {
                                         </td>
                                     </tr>
                                 ))}
+
+                                {users.data.length === 0 && (
+                                    <TableEmpty
+                                        colSpan={6}
+                                        hasQuery={Boolean(
+                                            tableFilters.search ||
+                                            tableFilters.filter,
+                                        )}
+                                    />
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <ServerTablePager data={users} filters={tableFilters} />
                 </div>
             </div>
 

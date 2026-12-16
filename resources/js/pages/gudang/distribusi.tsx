@@ -1,3 +1,10 @@
+import {
+    ServerTableToolbar,
+    ServerTablePager,
+    TableEmpty,
+    type Page,
+    type TableFilters,
+} from '@/components/data-table';
 import { Head, Link } from '@inertiajs/react';
 import { fmtDate, fmtNum } from '@/components/report-filters';
 import { Eye, Pencil, Plus } from 'lucide-react';
@@ -12,15 +19,13 @@ type Distribution = {
     total_items: number;
 };
 
-type Props = {
-    distributions: { data: Distribution[] };
-};
+type Props = { tableFilters: TableFilters; distributions: Page<Distribution> };
 
 const tableWrap =
     'overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900';
 
-export default function Distribusi({ distributions }: Props) {
-        return (
+export default function Distribusi({ tableFilters, distributions }: Props) {
+    return (
         <>
             <Head title="Gudang Distribusi" />
             <div className="mx-auto w-full max-w-[1536px] space-y-6 p-4 md:p-6">
@@ -41,6 +46,13 @@ export default function Distribusi({ distributions }: Props) {
                 </div>
 
                 <div className={tableWrap}>
+                    <ServerTableToolbar
+                        key={JSON.stringify(tableFilters)}
+                        filters={tableFilters}
+                        placeholder="Nomor distribusi atau user"
+                        label="Status"
+                        options={['POSTED', 'CANCELLED']}
+                    />
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
@@ -94,8 +106,16 @@ export default function Distribusi({ distributions }: Props) {
                                                 </Button>
                                             </Link>
                                             {d.status === 'POSTED' && (
-                                                <Button variant="ghost" size="icon" asChild>
-                                                    <Link href={`/distribusi/${d.id}?edit=1`} aria-label={`Edit ${d.distribution_number}`} title="Edit distribusi">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    asChild
+                                                >
+                                                    <Link
+                                                        href={`/distribusi/${d.id}?edit=1`}
+                                                        aria-label={`Edit ${d.distribution_number}`}
+                                                        title="Edit distribusi"
+                                                    >
                                                         <Pencil className="size-4" />
                                                     </Link>
                                                 </Button>
@@ -103,9 +123,23 @@ export default function Distribusi({ distributions }: Props) {
                                         </td>
                                     </tr>
                                 ))}
+
+                                {distributions.data.length === 0 && (
+                                    <TableEmpty
+                                        colSpan={6}
+                                        hasQuery={Boolean(
+                                            tableFilters.search ||
+                                            tableFilters.filter,
+                                        )}
+                                    />
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <ServerTablePager
+                        data={distributions}
+                        filters={tableFilters}
+                    />
                 </div>
             </div>
         </>

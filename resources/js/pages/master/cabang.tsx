@@ -1,3 +1,9 @@
+import {
+    ClientTableToolbar,
+    DataTablePager,
+    TableEmpty,
+    useDataTable,
+} from '@/components/data-table';
 import { Head, router } from '@inertiajs/react';
 import { Pencil, Plus, Power } from 'lucide-react';
 import { useState } from 'react';
@@ -27,6 +33,14 @@ type Props = { branches: Branch[] };
 const empty = { code: '', name: '', address: '', is_active: true };
 
 export default function Cabang({ branches }: Props) {
+    const branchesTable = useDataTable(
+        branches,
+        (r, q) =>
+            [r.code, r.name, r.address].some((field) =>
+                field?.toLowerCase().includes(q),
+            ),
+        (r) => (r.is_active ? 'Aktif' : 'Nonaktif'),
+    );
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<Branch | null>(null);
     const [form, setForm] = useState(empty);
@@ -94,6 +108,11 @@ export default function Cabang({ branches }: Props) {
                 </div>
 
                 <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900">
+                    <ClientTableToolbar
+                        table={branchesTable}
+                        placeholder="Cari…"
+                        label="Status"
+                    />
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
@@ -113,7 +132,7 @@ export default function Cabang({ branches }: Props) {
                                 </tr>
                             </thead>
                             <tbody>
-                                {branches.map((b) => (
+                                {branchesTable.rows.map((b) => (
                                     <tr
                                         key={b.id}
                                         className="border-t border-gray-100 dark:border-gray-800"
@@ -161,9 +180,24 @@ export default function Cabang({ branches }: Props) {
                                         </td>
                                     </tr>
                                 ))}
+
+                                {branchesTable.rows.length === 0 && (
+                                    <TableEmpty
+                                        colSpan={6}
+                                        hasQuery={branchesTable.hasQuery}
+                                    />
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <DataTablePager
+                        page={branchesTable.page}
+                        pages={branchesTable.pages}
+                        total={branchesTable.total}
+                        pageSize={branchesTable.pageSize}
+                        onPageSize={branchesTable.setPageSize}
+                        onPage={branchesTable.setPage}
+                    />
                 </div>
             </div>
 

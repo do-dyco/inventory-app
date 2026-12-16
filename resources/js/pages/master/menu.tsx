@@ -1,3 +1,9 @@
+import {
+    ClientTableToolbar,
+    DataTablePager,
+    TableEmpty,
+    useDataTable,
+} from '@/components/data-table';
 import { Head, router } from '@inertiajs/react';
 import { fmtCurrency } from '@/components/report-filters';
 import { Pencil, Plus, Power } from 'lucide-react';
@@ -31,6 +37,14 @@ const tableWrap =
     'overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900';
 
 export default function Menu({ items }: Props) {
+    const itemsTable = useDataTable(
+        items,
+        (r, q) =>
+            [r.name, r.category].some((field) =>
+                field?.toLowerCase().includes(q),
+            ),
+        (r) => r.category?.trim() || 'Tanpa kategori',
+    );
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<Item | null>(null);
     const [form, setForm] = useState(empty);
@@ -72,7 +86,6 @@ export default function Menu({ items }: Props) {
         router.patch(`/menu/${it.id}/toggle`, {}, { preserveScroll: true });
     }
 
-    
     return (
         <>
             <Head title="Master Menu" />
@@ -95,6 +108,11 @@ export default function Menu({ items }: Props) {
                 </div>
 
                 <div className={tableWrap}>
+                    <ClientTableToolbar
+                        table={itemsTable}
+                        placeholder="Cari…"
+                        label="Kategori"
+                    />
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="border-b border-gray-100 dark:border-gray-800">
@@ -116,7 +134,7 @@ export default function Menu({ items }: Props) {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                                {items.map((it) => (
+                                {itemsTable.rows.map((it) => (
                                     <tr
                                         key={it.id}
                                         className="transition hover:bg-gray-50/50 dark:hover:bg-gray-800/50"
@@ -161,9 +179,24 @@ export default function Menu({ items }: Props) {
                                         </td>
                                     </tr>
                                 ))}
+
+                                {itemsTable.rows.length === 0 && (
+                                    <TableEmpty
+                                        colSpan={5}
+                                        hasQuery={itemsTable.hasQuery}
+                                    />
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <DataTablePager
+                        page={itemsTable.page}
+                        pages={itemsTable.pages}
+                        total={itemsTable.total}
+                        pageSize={itemsTable.pageSize}
+                        onPageSize={itemsTable.setPageSize}
+                        onPage={itemsTable.setPage}
+                    />
                 </div>
             </div>
 

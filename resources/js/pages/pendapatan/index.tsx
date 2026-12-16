@@ -1,3 +1,10 @@
+import {
+    ServerTableToolbar,
+    ServerTablePager,
+    TableEmpty,
+    type Page,
+    type TableFilters,
+} from '@/components/data-table';
 import { Head, router, usePage } from '@inertiajs/react';
 import {
     fmtCurrency,
@@ -56,8 +63,11 @@ type Expense = {
 };
 
 type Props = {
-    incomes: { data: Income[] };
-    expenses: { data: Expense[] };
+    incomeTableFilters: TableFilters;
+    expenseTableFilters: TableFilters;
+    filterOptions: string[];
+    incomes: Page<Income>;
+    expenses: Page<Expense>;
     menuItems: MenuItem[];
     users?:
         | { id: number; name: string; branch?: { name: string } | null }[]
@@ -79,6 +89,9 @@ const tableWrap =
     'overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900';
 
 export default function Pendapatan({
+    incomeTableFilters,
+    expenseTableFilters,
+    filterOptions,
     incomes,
     expenses,
     menuItems,
@@ -225,6 +238,14 @@ export default function Pendapatan({
                 </div>
 
                 <div className={tableWrap}>
+                    <ServerTableToolbar
+                        key={JSON.stringify(incomeTableFilters)}
+                        filters={incomeTableFilters}
+                        prefix="income_"
+                        placeholder="Menu, user, atau catatan"
+                        label="Metode bayar"
+                        options={filterOptions}
+                    />
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
@@ -298,9 +319,24 @@ export default function Pendapatan({
                                         </td>
                                     </tr>
                                 ))}
+
+                                {incomes.data.length === 0 && (
+                                    <TableEmpty
+                                        colSpan={9}
+                                        hasQuery={Boolean(
+                                            incomeTableFilters.search ||
+                                            incomeTableFilters.filter,
+                                        )}
+                                    />
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <ServerTablePager
+                        data={incomes}
+                        filters={incomeTableFilters}
+                        prefix="income_"
+                    />
                 </div>
 
                 <div>
@@ -308,6 +344,14 @@ export default function Pendapatan({
                         Pengeluaran
                     </h2>
                     <div className={tableWrap}>
+                        <ServerTableToolbar
+                            key={JSON.stringify(expenseTableFilters)}
+                            filters={expenseTableFilters}
+                            prefix="expense_"
+                            placeholder="Kode, deskripsi, atau user"
+                            label="Tanggal pengeluaran"
+                            date
+                        />
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-sm">
                                 <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
@@ -352,9 +396,24 @@ export default function Pendapatan({
                                             </td>
                                         </tr>
                                     ))}
+
+                                    {expenses.data.length === 0 && (
+                                        <TableEmpty
+                                            colSpan={6}
+                                            hasQuery={Boolean(
+                                                expenseTableFilters.search ||
+                                                expenseTableFilters.filter,
+                                            )}
+                                        />
+                                    )}
                                 </tbody>
                             </table>
                         </div>
+                        <ServerTablePager
+                            data={expenses}
+                            filters={expenseTableFilters}
+                            prefix="expense_"
+                        />
                     </div>
                 </div>
             </div>

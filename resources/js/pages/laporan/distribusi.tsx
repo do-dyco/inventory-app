@@ -1,3 +1,9 @@
+import {
+    ClientTableToolbar,
+    DataTablePager,
+    TableEmpty,
+    useDataTable,
+} from '@/components/data-table';
 import { Head } from '@inertiajs/react';
 import { ReportFilters, fmtDate, fmtNum } from '@/components/report-filters';
 
@@ -11,12 +17,30 @@ type Distribution = {
     remaining: number;
 };
 
-type Props = { distributions: Distribution[]; filters?: { start_date?: string; end_date?: string; branch_id?: string }; branches?: { id: number; name: string }[] };
+type Props = {
+    distributions: Distribution[];
+    filters?: { start_date?: string; end_date?: string; branch_id?: string };
+    branches?: { id: number; name: string }[];
+};
 
 const tableWrap =
     'overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900';
 
-export default function LaporanDistribusi({ distributions, filters, branches }: Props) {
+export default function LaporanDistribusi({
+    distributions,
+    filters,
+    branches,
+}: Props) {
+    const distributionsTable = useDataTable(
+        distributions,
+        (r, q) =>
+            [
+                r.distribution_number,
+                r.recipient_name,
+                fmtDate(r.distribution_date),
+            ].some((field) => field?.toLowerCase().includes(q)),
+        (r) => r.recipient_name ?? '',
+    );
 
     return (
         <>
@@ -34,6 +58,11 @@ export default function LaporanDistribusi({ distributions, filters, branches }: 
                 <ReportFilters filters={filters} branches={branches} />
 
                 <div className={tableWrap}>
+                    <ClientTableToolbar
+                        table={distributionsTable}
+                        placeholder="Cari…"
+                        label="Penerima"
+                    />
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
@@ -53,7 +82,7 @@ export default function LaporanDistribusi({ distributions, filters, branches }: 
                                 </tr>
                             </thead>
                             <tbody>
-                                {distributions.map((d) => (
+                                {distributionsTable.rows.map((d) => (
                                     <tr
                                         key={d.id}
                                         className="border-t border-gray-100 dark:border-gray-800"
@@ -78,9 +107,24 @@ export default function LaporanDistribusi({ distributions, filters, branches }: 
                                         </td>
                                     </tr>
                                 ))}
+
+                                {distributionsTable.rows.length === 0 && (
+                                    <TableEmpty
+                                        colSpan={6}
+                                        hasQuery={distributionsTable.hasQuery}
+                                    />
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <DataTablePager
+                        page={distributionsTable.page}
+                        pages={distributionsTable.pages}
+                        total={distributionsTable.total}
+                        pageSize={distributionsTable.pageSize}
+                        onPageSize={distributionsTable.setPageSize}
+                        onPage={distributionsTable.setPage}
+                    />
                 </div>
             </div>
         </>

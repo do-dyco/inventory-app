@@ -1,3 +1,10 @@
+import {
+    ServerTableToolbar,
+    ServerTablePager,
+    TableEmpty,
+    type Page,
+    type TableFilters,
+} from '@/components/data-table';
 import { Head } from '@inertiajs/react';
 import { fmtDate } from '@/components/report-filters';
 
@@ -11,12 +18,20 @@ type Log = {
     created_at: string;
 };
 
-type Props = { logs: { data: Log[] } };
+type Props = {
+    tableFilters: TableFilters;
+    filterOptions: string[];
+    logs: Page<Log>;
+};
 
 const tableWrap =
     'overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900';
 
-export default function AuditLogs({ logs }: Props) {
+export default function AuditLogs({
+    tableFilters,
+    filterOptions,
+    logs,
+}: Props) {
     return (
         <>
             <Head title="Audit Log Aktivitas" />
@@ -31,6 +46,13 @@ export default function AuditLogs({ logs }: Props) {
                 </div>
 
                 <div className={tableWrap}>
+                    <ServerTableToolbar
+                        key={JSON.stringify(tableFilters)}
+                        filters={tableFilters}
+                        placeholder="User, aksi, atau deskripsi"
+                        label="Aksi"
+                        options={filterOptions}
+                    />
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
@@ -73,9 +95,20 @@ export default function AuditLogs({ logs }: Props) {
                                         </td>
                                     </tr>
                                 ))}
+
+                                {logs.data.length === 0 && (
+                                    <TableEmpty
+                                        colSpan={5}
+                                        hasQuery={Boolean(
+                                            tableFilters.search ||
+                                            tableFilters.filter,
+                                        )}
+                                    />
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <ServerTablePager data={logs} filters={tableFilters} />
                 </div>
             </div>
         </>

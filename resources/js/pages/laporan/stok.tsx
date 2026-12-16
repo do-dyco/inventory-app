@@ -1,3 +1,9 @@
+import {
+    ClientTableToolbar,
+    DataTablePager,
+    TableEmpty,
+    useDataTable,
+} from '@/components/data-table';
 import { Head } from '@inertiajs/react';
 import { ReportFilters } from '@/components/report-filters';
 
@@ -21,6 +27,14 @@ const tableWrap =
     'overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900';
 
 export default function LaporanStok({ products, filters, branches }: Props) {
+    const productsTable = useDataTable(
+        products,
+        (r, q) =>
+            [r.sku, r.name, r.unit?.code].some((field) =>
+                field?.toLowerCase().includes(q),
+            ),
+        (r) => stockStatus(r).label,
+    );
     const fmtID = (v: number | string | null | undefined) =>
         Number(v || 0).toLocaleString('id-ID');
 
@@ -49,6 +63,11 @@ export default function LaporanStok({ products, filters, branches }: Props) {
                 <ReportFilters filters={filters} branches={branches} />
 
                 <div className={tableWrap}>
+                    <ClientTableToolbar
+                        table={productsTable}
+                        placeholder="Cari…"
+                        label="Status stok"
+                    />
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
@@ -70,7 +89,7 @@ export default function LaporanStok({ products, filters, branches }: Props) {
                                 </tr>
                             </thead>
                             <tbody>
-                                {products.map((p) => {
+                                {productsTable.rows.map((p) => {
                                     const s = stockStatus(p);
                                     return (
                                         <tr
@@ -111,9 +130,24 @@ export default function LaporanStok({ products, filters, branches }: Props) {
                                         </tr>
                                     );
                                 })}
+
+                                {productsTable.rows.length === 0 && (
+                                    <TableEmpty
+                                        colSpan={8}
+                                        hasQuery={productsTable.hasQuery}
+                                    />
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <DataTablePager
+                        page={productsTable.page}
+                        pages={productsTable.pages}
+                        total={productsTable.total}
+                        pageSize={productsTable.pageSize}
+                        onPageSize={productsTable.setPageSize}
+                        onPage={productsTable.setPage}
+                    />
                 </div>
             </div>
         </>

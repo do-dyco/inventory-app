@@ -17,13 +17,23 @@ class StockDistributionController extends Controller
 {
     public function index(Request $request)
     {
+        $search = $this->tableTerm($request, 'search');
+        $filter = $this->tableTerm($request, 'filter');
         $distributions = StockDistribution::with(['user', 'creator'])
             ->withCount('items as total_items')
             ->when(! $request->user()->isSuperadmin(), fn ($q) => $q->where('user_id', $request->user()->id))
-            ->latest()
-            ->paginate(15);
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
+                ->where('distribution_number', 'like', "%{$search}%")
+                ->orWhereHas('user', fn ($m) => $m->where('name', 'like', "%{$search}%"))))
+            ->when(in_array($filter, ['POSTED', 'CANCELLED'], true), fn ($q) => $q->where('status', $filter))
+            ->latest()->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
 
-        return Inertia::render('gudang/distribusi', ['distributions' => $distributions]);
+        return Inertia::render('gudang/distribusi', [
+            'distributions' => $distributions,
+            'tableFilters' => ['search' => $search, 'filter' => $filter],
+        ]);
     }
 
     public function create(Request $request)

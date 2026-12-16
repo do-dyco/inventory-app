@@ -16,14 +16,24 @@ class StockReturnController extends Controller
 {
     public function index(Request $request)
     {
+        $search = $this->tableTerm($request, 'search');
+        $filter = $this->tableDate($request, 'filter');
         $returns = StockReturn::query()
             ->when(! $request->user()->isSuperadmin(), fn ($q) => $q->where('user_id', $request->user()->id))
             ->with('stockDistribution')
             ->withCount('items as total_items')
-            ->latest()
-            ->paginate(15);
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
+                ->where('return_number', 'like', "%{$search}%")
+                ->orWhereHas('stockDistribution', fn ($m) => $m->where('distribution_number', 'like', "%{$search}%"))))
+            ->when($filter !== '', fn ($q) => $q->whereDate('return_date', $filter))
+            ->latest()->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
 
-        return Inertia::render('gudang/pengembalian', ['returns' => $returns]);
+        return Inertia::render('gudang/pengembalian', [
+            'returns' => $returns,
+            'tableFilters' => ['search' => $search, 'filter' => $filter],
+        ]);
     }
 
     public function show(Request $request, StockReturn $return)

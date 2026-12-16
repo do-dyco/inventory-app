@@ -12,14 +12,24 @@ use Inertia\Inertia;
 
 class StockOpnameController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $search = $this->tableTerm($request, 'search');
+        $filter = $this->tableTerm($request, 'filter');
         $opnames = StockOpname::with(['creator', 'poster'])
             ->withCount('items as items_count')
-            ->latest()
-            ->paginate(15);
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
+                ->where('opname_number', 'like', "%{$search}%")
+                ->orWhereHas('creator', fn ($m) => $m->where('name', 'like', "%{$search}%"))))
+            ->when(in_array($filter, ['DRAFT', 'COUNTING', 'POSTED', 'CANCELLED'], true), fn ($q) => $q->where('status', $filter))
+            ->latest()->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
 
-        return Inertia::render('gudang/opname', ['opnames' => $opnames]);
+        return Inertia::render('gudang/opname', [
+            'opnames' => $opnames,
+            'tableFilters' => ['search' => $search, 'filter' => $filter],
+        ]);
     }
 
     public function create()

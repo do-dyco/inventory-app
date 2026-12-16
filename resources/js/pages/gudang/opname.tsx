@@ -1,3 +1,10 @@
+import {
+    ServerTableToolbar,
+    ServerTablePager,
+    TableEmpty,
+    type Page,
+    type TableFilters,
+} from '@/components/data-table';
 import { Head, Link, router } from '@inertiajs/react';
 import { fmtDate, fmtNum } from '@/components/report-filters';
 import { Eye, Plus } from 'lucide-react';
@@ -13,9 +20,7 @@ type Opname = {
     items_count: number;
 };
 
-type Props = {
-    opnames: { data: Opname[] };
-};
+type Props = { tableFilters: TableFilters; opnames: Page<Opname> };
 
 const tableWrap =
     'overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900';
@@ -27,8 +32,8 @@ const statusBadge: Record<string, string> = {
     CANCELLED: 'bg-rose-100 text-rose-700',
 };
 
-export default function Opname({ opnames }: Props) {
-        function createSession() {
+export default function Opname({ tableFilters, opnames }: Props) {
+    function createSession() {
         router.post('/opname', {}, { preserveScroll: true });
     }
 
@@ -54,6 +59,13 @@ export default function Opname({ opnames }: Props) {
                 </div>
 
                 <div className={tableWrap}>
+                    <ServerTableToolbar
+                        key={JSON.stringify(tableFilters)}
+                        filters={tableFilters}
+                        placeholder="Nomor opname atau pembuat"
+                        label="Status"
+                        options={['DRAFT', 'COUNTING', 'POSTED', 'CANCELLED']}
+                    />
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
@@ -109,9 +121,20 @@ export default function Opname({ opnames }: Props) {
                                         </td>
                                     </tr>
                                 ))}
+
+                                {opnames.data.length === 0 && (
+                                    <TableEmpty
+                                        colSpan={6}
+                                        hasQuery={Boolean(
+                                            tableFilters.search ||
+                                            tableFilters.filter,
+                                        )}
+                                    />
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <ServerTablePager data={opnames} filters={tableFilters} />
                 </div>
             </div>
         </>

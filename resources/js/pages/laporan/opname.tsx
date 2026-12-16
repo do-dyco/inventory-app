@@ -1,3 +1,9 @@
+import {
+    ClientTableToolbar,
+    DataTablePager,
+    TableEmpty,
+    useDataTable,
+} from '@/components/data-table';
 import { Head } from '@inertiajs/react';
 import { ReportFilters, fmtDate } from '@/components/report-filters';
 
@@ -11,7 +17,11 @@ type Opname = {
     total_diff: number;
 };
 
-type Props = { opnames: Opname[]; filters?: { start_date?: string; end_date?: string; branch_id?: string }; branches?: { id: number; name: string }[] };
+type Props = {
+    opnames: Opname[];
+    filters?: { start_date?: string; end_date?: string; branch_id?: string };
+    branches?: { id: number; name: string }[];
+};
 
 const tableWrap =
     'overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-sm dark:border-gray-800 dark:bg-gray-900';
@@ -24,7 +34,16 @@ const statusBadge: Record<string, string> = {
 };
 
 export default function LaporanOpname({ opnames, filters, branches }: Props) {
-    const fmtID = (v: number | string | null | undefined) => Number(v || 0).toLocaleString('id-ID');
+    const opnamesTable = useDataTable(
+        opnames,
+        (r, q) =>
+            [r.opname_number, fmtDate(r.cutoff_at), r.status].some((field) =>
+                field?.toLowerCase().includes(q),
+            ),
+        (r) => r.status,
+    );
+    const fmtID = (v: number | string | null | undefined) =>
+        Number(v || 0).toLocaleString('id-ID');
     return (
         <>
             <Head title="Laporan Stock Opname" />
@@ -41,6 +60,11 @@ export default function LaporanOpname({ opnames, filters, branches }: Props) {
                 <ReportFilters filters={filters} branches={branches} />
 
                 <div className={tableWrap}>
+                    <ClientTableToolbar
+                        table={opnamesTable}
+                        placeholder="Cari…"
+                        label="Status"
+                    />
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800">
@@ -60,7 +84,7 @@ export default function LaporanOpname({ opnames, filters, branches }: Props) {
                                 </tr>
                             </thead>
                             <tbody>
-                                {opnames.map((o) => (
+                                {opnamesTable.rows.map((o) => (
                                     <tr
                                         key={o.id}
                                         className="border-t border-gray-100 dark:border-gray-800"
@@ -89,9 +113,24 @@ export default function LaporanOpname({ opnames, filters, branches }: Props) {
                                         </td>
                                     </tr>
                                 ))}
+
+                                {opnamesTable.rows.length === 0 && (
+                                    <TableEmpty
+                                        colSpan={6}
+                                        hasQuery={opnamesTable.hasQuery}
+                                    />
+                                )}
                             </tbody>
                         </table>
                     </div>
+                    <DataTablePager
+                        page={opnamesTable.page}
+                        pages={opnamesTable.pages}
+                        total={opnamesTable.total}
+                        pageSize={opnamesTable.pageSize}
+                        onPageSize={opnamesTable.setPageSize}
+                        onPage={opnamesTable.setPage}
+                    />
                 </div>
             </div>
         </>
