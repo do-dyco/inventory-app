@@ -36,7 +36,11 @@ const card =
 
 export default function DistribusiShow({ distribution }: Props) {
     const d = distribution;
-    const { url } = usePage();
+    const {
+        url,
+        props: { auth },
+    } = usePage();
+    const isSuperadmin = auth.user?.is_superadmin === true;
     const [editing, setEditing] = useState(
         () =>
             d.status === 'POSTED' &&
@@ -78,7 +82,8 @@ export default function DistribusiShow({ distribution }: Props) {
         );
     }
 
-    const canCancel = d.status === 'POSTED' && d.returns.length === 0;
+    const canCancel =
+        isSuperadmin && d.status === 'POSTED' && d.returns.length === 0;
     const canEdit = d.status === 'POSTED';
 
     return (
